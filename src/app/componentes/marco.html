@@ -16,7 +16,9 @@
     }
   </nav>
   <div class="usuario">
-    {{ sesion.sesion()?.nombre }}
+    <app-moto />
+    <div class="piso"></div>
+    <p>{{ sesion.sesion()?.nombre }}<small>{{ sesion.esAdmin() ? 'Administrador' : 'Vendedor' }}</small></p>
     <button type="button" (click)="sesion.salir()">Salir</button>
   </div>
 </div>

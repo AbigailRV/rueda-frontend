@@ -1,4 +1,4 @@
-import { DecimalPipe } from '@angular/common';
+import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { environment } from '../../environments/environment';
@@ -7,7 +7,7 @@ import { Pie } from '../componentes/pie';
 import { SesionService } from '../servicios/sesion.service';
 import { mensajeDe } from '../servicios/tienda.service';
 
-@Component({ selector: 'app-inicio', imports: [DecimalPipe, RouterLink, Moto, Pie], templateUrl: './inicio.html', styleUrl: './inicio.css' })
+@Component({ selector: 'app-inicio', imports: [DecimalPipe, NgTemplateOutlet, RouterLink, Moto, Pie], templateUrl: './inicio.html', styleUrl: './inicio.css' })
 export class Inicio {
   protected sesion = inject(SesionService);
   private router = inject(Router);
@@ -25,6 +25,7 @@ export class Inicio {
   protected elegida = signal(0);
   protected pago = signal(1);
   protected vendida = signal(false);
+  protected cobrada = signal(false);
   protected unidad = computed(() => this.unidades[this.elegida()]);
   protected saldo = computed(() => this.precio - this.pagos[this.pago()].monto);
 
@@ -40,6 +41,11 @@ export class Inicio {
 
   constructor() {
     if (!environment.demo) fetch(environment.apiUrl.replace(/\/api$/, '/v3/api-docs'), { mode: 'no-cors' }).catch(() => {});
+  }
+
+  reiniciar() {
+    this.vendida.set(false);
+    this.cobrada.set(false);
   }
 
   ir(id: string) {

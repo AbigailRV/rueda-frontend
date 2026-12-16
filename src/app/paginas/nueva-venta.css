@@ -6,7 +6,7 @@
 .linea:last-child { border: 0; padding-bottom: 0; }
 .precio { display: flex; align-items: center; gap: 4px; }
 .cantidad { max-width: 150px; }
-fieldset { display: flex; flex-wrap: wrap; gap: 0 22px; margin: 0; padding: 0; border: 0; }
-legend { padding: 0; font-size: 14px; font-weight: 600; }
+fieldset { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; margin: 0; padding: 0; border: 0; }
+legend { padding: 0 0 8px; font-size: 14px; font-weight: 600; }
 .pago { align-items: center; }
 .separado { padding-top: 18px; border-top: 1px solid var(--linea); }
