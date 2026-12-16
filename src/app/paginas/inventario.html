@@ -1,0 +1,66 @@
+<div class="pagina">
+<div class="cabecera">
+  <h1>Inventario</h1>
+  @if (sesion.esAdmin()) { <button type="button" class="boton" (click)="abrir()"><app-icono nombre="mas" />Nuevo producto</button> }
+</div>
+@if (error()) { <p class="aviso" role="alert">{{ error() }}</p> }
+<section class="caja">
+  <div class="fila">
+    <label class="campo" style="flex: 3 1 240px">Buscar<input type="search" placeholder="Nombre o código" [(ngModel)]="texto" /></label>
+    <label class="campo" style="flex: 1 1 180px">Categoría
+      <select [(ngModel)]="categoria">
+        <option [ngValue]="0">Todas</option>
+        @for (c of categorias(); track c.id) { <option [ngValue]="c.id">{{ c.nombre }}</option> }
+      </select>
+    </label>
+    <label class="marca"><input type="checkbox" [(ngModel)]="soloBajo" />Solo stock bajo</label>
+  </div>
+  <div class="tabla fichas">
+    <table>
+      <thead><tr><th scope="col">Producto</th><th scope="col">Código</th><th scope="col">Categoría</th><th scope="col" class="num">Precio</th><th scope="col" class="num">Stock</th><th scope="col">Estado</th>@if (sesion.esAdmin()) { <th scope="col"><span class="suave">Acción</span></th> }</tr></thead>
+      <tbody>
+        @for (p of visibles(); track p.id) {
+          <tr>
+            <td class="titulo"><strong>{{ p.nombre }}</strong></td>
+            <td data-titulo="Código">{{ p.codigo }}</td>
+            <td data-titulo="Categoría">{{ p.categoria }}</td>
+            <td data-titulo="Precio" class="num">S/ {{ p.precioVenta | number: '1.2-2' }}</td>
+            <td data-titulo="Stock" class="num">{{ p.stock }}</td>
+            <td data-titulo="Estado">
+              @if (p.stock === 0) { <span class="etiqueta alerta">Sin stock</span> }
+              @else if (p.stock <= p.stockMinimo) { <span class="etiqueta alerta">Stock bajo</span> }
+              @else { <span class="etiqueta bien">Disponible</span> }
+            </td>
+            @if (sesion.esAdmin()) { <td><button type="button" class="boton claro" [attr.aria-label]="'Editar ' + p.nombre" (click)="abrir(p)">Editar</button></td> }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  @if (productos() && !visibles().length) { <p class="vacio">Ningún producto coincide con la búsqueda.</p> }
+  @if (!productos() && !error()) { <p class="vacio">Cargando…</p> }
+  @if (visibles().length) { <p class="suave" style="padding-top: 16px">Productos: {{ visibles().length }}. Con stock bajo: {{ bajos() }}.</p> }
+</section>
+</div>
+
+<dialog #ventana aria-labelledby="titulo-producto">
+  <form (ngSubmit)="guardar()">
+    <h2 id="titulo-producto">{{ editando() ? 'Editar producto' : 'Nuevo producto' }}</h2>
+    <label class="campo">Nombre<input name="nombre" required [(ngModel)]="form.nombre" /></label>
+    <div class="fila">
+      <label class="campo" style="flex: 1 1 140px">Código<input name="codigo" required [(ngModel)]="form.codigo" /></label>
+      <label class="campo" style="flex: 1 1 140px">Marca<input name="marca" [(ngModel)]="form.marca" /></label>
+    </div>
+    <label class="campo">Categoría
+      <select name="categoria" [(ngModel)]="form.categoriaId">@for (c of categorias(); track c.id) { <option [ngValue]="c.id">{{ c.nombre }}</option> }</select>
+    </label>
+    <div class="fila">
+      <label class="campo" style="flex: 1 1 140px">Precio en soles<input type="number" name="precio" min="0.01" step="0.01" required [(ngModel)]="form.precioVenta" /></label>
+      <label class="campo" style="flex: 1 1 140px">Stock mínimo<input type="number" name="minimo" min="0" step="1" required [(ngModel)]="form.stockMinimo" /></label>
+    </div>
+    @if (editando()) { <p class="suave">El stock cambia solo con compras y ventas.</p> }
+    @else { <label class="marca"><input type="checkbox" name="serie" [(ngModel)]="form.conSerie" />Controlar cada unidad por número de serie</label> }
+    @if (errorForm()) { <p class="aviso" role="alert">{{ errorForm() }}</p> }
+    <div class="acciones"><button type="button" class="boton claro" (click)="cerrar()">Cancelar</button><button class="boton">Guardar producto</button></div>
+  </form>
+</dialog>

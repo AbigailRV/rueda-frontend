@@ -1,0 +1,38 @@
+<div class="pagina">
+<div class="cabecera">
+  <h1>Ventas</h1>
+  <a class="boton" routerLink="/ventas/nueva"><app-icono nombre="mas" />Nueva venta</a>
+</div>
+@if (error()) { <p class="aviso" role="alert">{{ error() }}</p> }
+<section class="caja">
+  <div class="fila">
+    <label class="campo" style="flex: 3 1 240px">Buscar<input type="search" placeholder="Cliente o número de venta" [(ngModel)]="texto" /></label>
+    <label class="campo" style="flex: 1 1 180px">Mostrar
+      <select [(ngModel)]="filtro"><option value="TODAS">Todas</option><option value="SALDO">Con saldo</option><option value="PAGADAS">Pagadas</option><option value="ANULADAS">Anuladas</option></select>
+    </label>
+  </div>
+  <div class="tabla fichas">
+    <table>
+      <thead><tr><th scope="col">N.º</th><th scope="col">Cliente</th><th scope="col">Fecha</th><th scope="col" class="num">Total</th><th scope="col" class="num">Saldo</th><th scope="col">Estado</th></tr></thead>
+      <tbody>
+        @for (v of visibles(); track v.id) {
+          <tr>
+            <td class="titulo"><a [routerLink]="['/ventas', v.id]">Venta {{ v.id }}</a></td>
+            <td data-titulo="Cliente">{{ v.cliente }}</td>
+            <td data-titulo="Fecha">{{ v.fecha | date: 'd MMM y, H:mm' }}</td>
+            <td data-titulo="Total" class="num">S/ {{ v.total | number: '1.2-2' }}</td>
+            <td data-titulo="Saldo" class="num">S/ {{ v.saldo | number: '1.2-2' }}</td>
+            <td data-titulo="Estado">
+              @if (v.estado === 'ANULADA') { <span class="etiqueta">Anulada</span> }
+              @else if (v.saldo > 0) { <span class="etiqueta alerta">Con saldo</span> }
+              @else { <span class="etiqueta bien">Pagada</span> }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  @if (ventas() && !visibles().length) { <p class="vacio">No hay ventas que coincidan.</p> }
+  @if (!ventas() && !error()) { <p class="vacio">Cargando…</p> }
+</section>
+</div>

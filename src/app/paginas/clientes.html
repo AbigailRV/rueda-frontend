@@ -1,0 +1,19 @@
+<div class="pagina">
+<div class="cabecera"><h1>Clientes</h1><button type="button" class="boton" (click)="abrir()"><app-icono nombre="mas" />Nuevo cliente</button></div>
+@if (error()) { <p class="aviso" role="alert">{{ error() }}</p> }
+<section class="caja">
+  <label class="campo">Buscar<input type="search" placeholder="Nombre o documento" [(ngModel)]="texto" /></label>
+  <div class="tabla fichas">
+    <table>
+      <thead><tr><th scope="col">Nombre</th><th scope="col">Documento</th><th scope="col">Teléfono</th></tr></thead>
+      <tbody>@for (c of visibles(); track c.id) { <tr><td class="titulo"><strong>{{ c.nombre }}</strong></td><td data-titulo="Documento">{{ c.tipoDocumento }} {{ c.numeroDocumento }}</td><td data-titulo="Teléfono">{{ c.telefono ?? 'Sin teléfono' }}</td></tr> }</tbody>
+    </table>
+  </div>
+  @if (clientes() && !visibles().length) { <p class="vacio">Ningún cliente coincide con la búsqueda.</p> }
+  @if (!clientes() && !error()) { <p class="vacio">Cargando…</p> }
+</section>
+</div>
+<dialog #ventana aria-labelledby="titulo-cliente">
+  <div class="cabecera" style="margin-bottom: 16px"><h2 id="titulo-cliente">Nuevo cliente</h2><button type="button" class="icono" aria-label="Cerrar" (click)="cerrar()"><app-icono nombre="quitar" /></button></div>
+  <app-form-cliente (guardado)="guardado()" />
+</dialog>

@@ -1,0 +1,22 @@
+:host { display: flex; min-height: 100vh; }
+.lateral { position: sticky; top: 0; flex: 0 0 216px; height: 100vh; padding: 24px 16px; display: flex; flex-direction: column; gap: 28px; background: var(--tinta); color: #fff; }
+.arriba { display: flex; align-items: center; justify-content: space-between; padding: 0 12px; }
+.logo { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 800; }
+.hamburguesa { display: none; color: #fff; }
+.hamburguesa:hover { background: #2b3d6b; }
+nav { display: grid; gap: 4px; }
+nav a { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 14px; border-radius: 8px; color: #c3cbe0; text-decoration: none; }
+nav a:hover { color: #fff; }
+nav a.activa { background: #2b3d6b; color: #fff; }
+.usuario { margin-top: auto; padding: 0 14px; color: #c3cbe0; font-size: 14px; }
+.usuario button { display: block; min-height: 44px; padding: 0; border: 0; background: none; color: #fff; text-decoration: underline; cursor: pointer; }
+main { flex: 1; min-width: 0; padding: 28px 32px 48px; }
+.demo { margin: 0 0 16px; font-size: 14px; color: var(--suave); }
+
+@media (max-width: 860px) {
+  :host { flex-direction: column; }
+  .lateral { z-index: 2; flex: none; height: auto; padding: 8px 12px; gap: 12px; }
+  .hamburguesa { display: grid; }
+  .lateral:not(.abierto) nav, .lateral:not(.abierto) .usuario { display: none; }
+  main { padding: 20px 16px 40px; }
+}

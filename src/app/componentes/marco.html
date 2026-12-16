@@ -1,0 +1,28 @@
+<div class="lateral" [class.abierto]="abierto()">
+  <div class="arriba">
+    <span class="logo">
+      <svg aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="14" cy="14" r="11" stroke-width="3" /><path d="M15.5 7.5l-5 7.5h7l-5 6" stroke-width="2.4" />
+      </svg>
+      Rueda
+    </span>
+    <button type="button" class="icono hamburguesa" aria-label="Menú" [attr.aria-expanded]="abierto()" (click)="abierto.set(!abierto())">
+      <app-icono [nombre]="abierto() ? 'quitar' : 'menu'" />
+    </button>
+  </div>
+  <nav aria-label="Principal" (click)="abierto.set(false)">
+    @for (o of opciones(); track o.ruta) {
+      <a [routerLink]="o.ruta" routerLinkActive="activa" ariaCurrentWhenActive="page"><app-icono [nombre]="o.icono" />{{ o.texto }}</a>
+    }
+  </nav>
+  <div class="usuario">
+    {{ sesion.sesion()?.nombre }}
+    <button type="button" (click)="sesion.salir()">Salir</button>
+  </div>
+</div>
+<main>
+  @if (demo) {
+    <p class="demo">Demo con datos inventados. Los cambios se borran al recargar la página.</p>
+  }
+  <router-outlet />
+</main>

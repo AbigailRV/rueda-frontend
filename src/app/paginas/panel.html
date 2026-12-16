@@ -1,0 +1,57 @@
+<div class="pagina">
+<div class="cabecera">
+  <h1>Panel</h1>
+  <div class="acciones">
+    <a class="boton claro" routerLink="/compras">Registrar compra</a>
+    <a class="boton" routerLink="/ventas/nueva"><app-icono nombre="mas" />Nueva venta</a>
+  </div>
+</div>
+@if (error()) { <p class="aviso" role="alert">{{ error() }}</p> }
+@if (panel(); as p) {
+  <div class="datos">
+    <section class="caja"><h2>Ventas de la semana</h2><p class="cifra">S/ {{ p.ventasSemana.total | number: '1.0-2' }}</p><p class="suave">{{ p.ventasSemana.cantidad }} desde el lunes</p></section>
+    <section class="caja"><h2>Por cobrar</h2><p class="cifra">S/ {{ p.porCobrar.total | number: '1.0-2' }}</p><p class="suave">Ventas con saldo: {{ p.porCobrar.cantidad }}</p></section>
+    <section class="caja"><h2>Stock bajo</h2><p class="cifra">{{ p.stockBajo.length }}</p><p class="suave">Productos por reponer</p></section>
+    <section class="caja"><h2>Placas en trámite</h2><p class="cifra">{{ p.placasEnTramite }}</p><p class="suave"><a routerLink="/placas">Ver placas</a></p></section>
+  </div>
+  <div class="columnas">
+    <section class="caja principal">
+      <h2>Ventas por semana, en soles</h2>
+      <ol class="barras">
+        @for (s of p.porSemana; track s.desde) {
+          <li>
+            <strong>{{ s.total | number: '1.0-0' }}</strong>
+            <span class="barra" [class.actual]="$last" [style.height.px]="(s.total / maximo()) * 150"></span>
+            <span class="suave">{{ s.desde | date: 'd MMM' }}</span>
+          </li>
+        }
+      </ol>
+    </section>
+    <section class="caja lado">
+      <h2>Reponer pronto</h2>
+      @for (x of p.stockBajo; track x.id) {
+        <div class="par reponer"><div><strong>{{ x.nombre }}</strong><br /><span class="suave">Mínimo: {{ x.stockMinimo }}</span></div><div><span class="etiqueta alerta">Stock: {{ x.stock }}</span></div></div>
+      } @empty { <p class="vacio">Todo tiene stock suficiente.</p> }
+    </section>
+  </div>
+  <section class="caja">
+    <h2>Últimas ventas</h2>
+    <div class="tabla fichas">
+      <table>
+        <thead><tr><th scope="col">N.º</th><th scope="col">Cliente</th><th scope="col">Fecha</th><th scope="col" class="num">Total</th><th scope="col" class="num">Saldo</th></tr></thead>
+        <tbody>
+          @for (v of p.ultimas; track v.id) {
+            <tr>
+              <td class="titulo"><a [routerLink]="['/ventas', v.id]">Venta {{ v.id }}</a></td>
+              <td data-titulo="Cliente">{{ v.cliente }}</td>
+              <td data-titulo="Fecha">{{ v.fecha | date: 'd MMM, H:mm' }}</td>
+              <td data-titulo="Total" class="num">S/ {{ v.total | number: '1.2-2' }}</td>
+              <td data-titulo="Saldo" class="num" [class.debe]="v.saldo > 0">S/ {{ v.saldo | number: '1.2-2' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+} @else if (!error()) { <p class="vacio">Cargando…</p> }
+</div>

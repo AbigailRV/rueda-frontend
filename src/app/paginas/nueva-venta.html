@@ -1,0 +1,66 @@
+<div class="pagina">
+<div class="cabecera"><h1>Nueva venta</h1><a class="boton claro" routerLink="/ventas">Cancelar</a></div>
+<div class="columnas">
+  <div class="principal pila">
+    <section class="caja">
+      <h2>Cliente</h2>
+      @if (cliente(); as c) {
+        <div class="par cliente"><p><strong>{{ c.nombre }}</strong><br /><span class="suave">{{ c.tipoDocumento }} {{ c.numeroDocumento }}</span></p><button type="button" class="boton claro" (click)="cambiarCliente()">Cambiar</button></div>
+      } @else {
+        <form class="fila arriba" (ngSubmit)="buscarCliente()">
+          <label class="campo" style="flex: 0 1 110px">Documento<select name="tipo" [(ngModel)]="tipo"><option>DNI</option><option>RUC</option><option>CE</option></select></label>
+          <label class="campo" style="flex: 1 1 170px">Número<input name="documento" autocomplete="off" required [(ngModel)]="documento" (ngModelChange)="noEncontrado.set(false)" /></label>
+          <button class="boton claro"><app-icono nombre="buscar" />Buscar</button>
+        </form>
+        <p class="suave ayuda">Para probar usa los DNI 00000001 a 00000005.</p>
+        @if (noEncontrado()) {
+          <div class="registrar"><p><strong>No está registrado.</strong> Completa sus datos para agregarlo.</p>
+            <app-form-cliente [tipo]="tipo()" [documento]="documento()" (guardado)="usarCliente($event)" /></div>
+        }
+      }
+    </section>
+    <section class="caja">
+      <h2>Productos</h2>
+      <form class="fila arriba" (ngSubmit)="agregarProducto()">
+        <label class="campo" style="flex: 1 1 260px">Producto
+          <select name="producto" [(ngModel)]="elegido"><option [ngValue]="0">Elige un producto</option>
+            @for (p of libres(); track p.id) { <option [ngValue]="p.id">{{ p.nombre }}, S/ {{ p.precioVenta | number: '1.2-2' }}</option> }</select>
+        </label>
+        <button class="boton claro" [disabled]="!elegido()"><app-icono nombre="mas" />Agregar</button>
+      </form>
+      @for (l of lineas(); track l.producto.id) {
+        <div class="linea">
+          <div class="par"><p><strong>{{ l.producto.nombre }}</strong><br /><span class="suave">Stock: {{ l.producto.stock }}</span></p>
+            <div class="precio"><strong>S/ {{ cantidad(l) * l.producto.precioVenta | number: '1.2-2' }}</strong><button type="button" class="icono" [attr.aria-label]="'Quitar ' + l.producto.nombre" (click)="quitar(l.producto.id)"><app-icono nombre="quitar" /></button></div></div>
+          @if (l.producto.conSerie) {
+            <fieldset><legend>Elige los números de serie</legend>
+              @for (u of l.unidades; track u.id) {
+                <label class="marca"><input type="checkbox" [checked]="l.elegidas.includes(u.id)" (change)="marcar(l, u.id)" />{{ u.numeroSerie }}{{ u.color ? ', ' + u.color.toLowerCase() : '' }}</label>
+              }
+            </fieldset>
+          } @else {
+            <label class="campo cantidad">Cantidad<input type="number" min="1" step="1" [max]="l.producto.stock" [ngModel]="l.cantidad" (ngModelChange)="cambiar(l.producto.id, { cantidad: $event })" /></label>
+          }
+        </div>
+      } @empty { <p class="vacio">Agrega el primer producto de la venta.</p> }
+    </section>
+  </div>
+  <section class="caja lado pila">
+    <h2>Resumen</h2>
+    <div class="par fuerte"><span>Total</span><span>S/ {{ total() | number: '1.2-2' }}</span></div>
+    @for (p of pagos(); track $index) {
+      <div class="par pago"><span>{{ textoMetodo(p.metodo) }}</span><span class="precio">S/ {{ p.monto | number: '1.2-2' }}<button type="button" class="icono" aria-label="Quitar pago" (click)="quitarPago($index)"><app-icono nombre="quitar" /></button></span></div>
+    }
+    <div class="par" [class.debe]="saldo() > 0"><span>Saldo por cobrar</span><span>S/ {{ saldo() | number: '1.2-2' }}</span></div>
+    <form class="pila separado" (ngSubmit)="agregarPago()">
+      <h2>Agregar pago</h2>
+      <label class="campo">Método<select name="metodo" [(ngModel)]="metodo">@for (m of metodos; track m.valor) { <option [value]="m.valor">{{ m.texto }}</option> }</select></label>
+      <label class="campo">Monto en soles<input type="number" name="monto" min="0.01" step="0.01" [(ngModel)]="monto" /></label>
+      <button class="boton claro" [disabled]="!lineas().length">Agregar pago</button>
+    </form>
+    @if (error()) { <p class="aviso" role="alert">{{ error() }}</p> }
+    <button type="button" class="boton" [disabled]="!lineas().length || guardando()" (click)="registrar()">{{ guardando() ? 'Registrando…' : 'Registrar venta' }}</button>
+    <p class="suave">Puedes registrarla con saldo y cobrar el resto después.</p>
+  </section>
+</div>
+</div>

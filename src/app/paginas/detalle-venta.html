@@ -1,0 +1,79 @@
+<div class="pagina">
+@if (error()) { <p class="aviso" role="alert">{{ error() }}</p> }
+@if (venta(); as v) {
+  <div class="cabecera">
+    <h1>Venta {{ v.id }}</h1>
+    @if (v.estado === 'REGISTRADA') {
+      <div class="acciones">
+        @if (sesion.esAdmin()) { <button type="button" class="boton claro" (click)="abrirAnular()">Anular venta</button> }
+        @if (v.saldo > 0) { <button type="button" class="boton" (click)="abrirPago()">Agregar pago</button> }
+      </div>
+    }
+  </div>
+  <p class="suave">
+    @if (v.estado === 'ANULADA') { <span class="etiqueta">Anulada</span> } @else if (v.saldo > 0) { <span class="etiqueta alerta">Con saldo</span> } @else { <span class="etiqueta bien">Pagada</span> }
+    {{ v.fecha | date: "d 'de' MMMM 'de' y, H:mm" }}, atendida por {{ v.vendedor }}
+  </p>
+  <div class="columnas">
+    <div class="principal pila">
+      <section class="caja">
+        <h2>Productos</h2>
+        <div class="tabla fichas">
+          <table>
+            <thead><tr><th scope="col">Producto</th><th scope="col">Serie</th><th scope="col" class="num">Cantidad</th><th scope="col" class="num">Precio</th><th scope="col" class="num">Subtotal</th></tr></thead>
+            <tbody>
+              @for (d of v.detalles; track d.productoId) {
+                <tr><td class="titulo texto"><strong>{{ d.producto }}</strong></td><td data-titulo="Serie">{{ d.series.join(', ') || 'Sin serie' }}</td><td data-titulo="Cantidad" class="num">{{ d.cantidad }}</td>
+                  <td data-titulo="Precio" class="num">S/ {{ d.precioUnitario | number: '1.2-2' }}</td><td data-titulo="Subtotal" class="num">S/ {{ d.subtotal | number: '1.2-2' }}</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="pila" style="gap: 10px; max-width: 320px; margin: 18px 0 0 auto">
+          <div class="par fuerte"><span>Total</span><span>S/ {{ v.total | number: '1.2-2' }}</span></div>
+          @if (v.estado === 'REGISTRADA') {
+            <div class="par"><span>Pagado</span><span>S/ {{ v.total - v.saldo | number: '1.2-2' }}</span></div>
+            <div class="par" [class.debe]="v.saldo > 0"><span>Saldo</span><span>S/ {{ v.saldo | number: '1.2-2' }}</span></div>
+          }
+        </div>
+      </section>
+      <section class="caja">
+        <h2>Pagos</h2>
+        <div class="tabla">
+          <table>
+            <thead><tr><th scope="col">Fecha</th><th scope="col">Método</th><th scope="col" class="num">Monto</th></tr></thead>
+            <tbody>
+              @for (p of v.pagos; track $index) { <tr><td>{{ p.fecha | date: 'd MMM, H:mm' }}</td><td>{{ textoMetodo(p.metodo) }}</td><td class="num">S/ {{ p.monto | number: '1.2-2' }}</td></tr> }
+              @empty { <tr><td colspan="3" class="suave">Todavía no hay pagos.</td></tr> }
+            </tbody>
+          </table>
+        </div>
+        @if (v.estado === 'ANULADA' && v.pagos.length) { <p class="aviso" style="margin-top: 14px">La venta se anuló. Recuerda devolver lo pagado al cliente.</p> }
+      </section>
+    </div>
+    <div class="lado pila">
+      <section class="caja"><h2>Cliente</h2><p style="margin-top: 12px"><strong>{{ v.cliente.nombre }}</strong><br /><span class="suave">{{ v.cliente.tipoDocumento }} {{ v.cliente.numeroDocumento }}@if (v.cliente.telefono) {<br />{{ v.cliente.telefono }}}</span></p></section>
+      @for (p of v.placas; track p.id) { <section class="caja"><h2>Placa</h2><p class="suave" style="margin: 8px 0 18px">{{ p.moto }}, {{ p.numeroSerie }}</p><app-pasos-placa [placa]="p" (cambio)="cargar()" /></section> }
+    </div>
+  </div>
+} @else if (!error()) { <p class="vacio">Cargando…</p> }
+</div>
+
+<dialog #ventanaPago aria-labelledby="titulo-pago">
+  <form (ngSubmit)="pagar()">
+    <h2 id="titulo-pago">Agregar pago</h2>
+    <p class="debe">Saldo por cobrar: S/ {{ venta()?.saldo | number: '1.2-2' }}</p>
+    <label class="campo">Método<select name="metodo" [(ngModel)]="metodo">@for (m of metodos; track m.valor) { <option [value]="m.valor">{{ m.texto }}</option> }</select></label>
+    <label class="campo">Monto en soles<input type="number" name="monto" min="0.01" step="0.01" required [(ngModel)]="monto" /></label>
+    @if (errorForm()) { <p class="aviso" role="alert">{{ errorForm() }}</p> }
+    <div class="acciones"><button type="button" class="boton claro" (click)="cerrar()">Cancelar</button><button class="boton">Agregar pago</button></div>
+  </form>
+</dialog>
+<dialog #ventanaAnular aria-labelledby="titulo-anular">
+  <form (ngSubmit)="anular()">
+    <h2 id="titulo-anular">¿Anular la venta {{ id() }}?</h2>
+    <p>Los productos vuelven al stock y los números de serie quedan disponibles otra vez. No se puede deshacer.</p>
+    @if (errorForm()) { <p class="aviso" role="alert">{{ errorForm() }}</p> }
+    <div class="acciones"><button type="button" class="boton claro" (click)="cerrar()">Volver</button><button class="boton peligro">Anular venta</button></div>
+  </form>
+</dialog>

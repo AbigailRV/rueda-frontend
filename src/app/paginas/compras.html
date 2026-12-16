@@ -1,0 +1,33 @@
+<div class="pagina">
+<div class="cabecera"><h1>Compras</h1></div>
+<section class="caja">
+  <h2>Registrar compra</h2>
+  <form class="fila" style="margin-top: 14px" (ngSubmit)="agregar()">
+    <label class="campo" style="flex: 1 1 220px">Proveedor<select name="proveedor" [(ngModel)]="proveedor"><option [ngValue]="0">Elige un proveedor</option>@for (p of proveedores(); track p.id) { <option [ngValue]="p.id">{{ p.nombre }}</option> }</select></label>
+    <label class="campo" style="flex: 1 1 220px">Producto<select name="producto" [(ngModel)]="elegido"><option [ngValue]="0">Elige un producto</option>@for (p of libres(); track p.id) { <option [ngValue]="p.id">{{ p.nombre }}</option> }</select></label>
+    <button class="boton claro" [disabled]="!elegido()"><app-icono nombre="mas" />Agregar</button>
+  </form>
+  @for (l of lineas(); track l.producto.id) {
+    <div class="pila" style="padding: 18px 0; border-bottom: 1px solid var(--linea)">
+      <div class="par"><strong>{{ l.producto.nombre }}</strong><button type="button" class="icono" [attr.aria-label]="'Quitar ' + l.producto.nombre" (click)="quitar(l.producto.id)"><app-icono nombre="quitar" /></button></div>
+      <div class="fila">
+        <label class="campo" style="flex: 0 1 130px">Cantidad<input type="number" min="1" step="1" [ngModel]="l.cantidad" (ngModelChange)="cambiar(l.producto.id, { cantidad: $event })" /></label>
+        <label class="campo" style="flex: 0 1 170px">Costo por unidad<input type="number" min="0" step="0.01" [ngModel]="l.costo" (ngModelChange)="cambiar(l.producto.id, { costo: $event })" /></label>
+      </div>
+      @if (l.producto.conSerie) { <label class="campo">Números de serie, uno por línea<textarea [ngModel]="l.series" (ngModelChange)="cambiar(l.producto.id, { series: $event })"></textarea></label> }
+    </div>
+  }
+  @if (error()) { <p class="aviso" role="alert" style="margin-top: 16px">{{ error() }}</p> }
+  @if (aviso()) { <p class="aviso ok" role="status" style="margin-top: 16px">{{ aviso() }}</p> }
+  @if (lineas().length) { <div class="cabecera" style="margin-top: 18px"><p class="fuerte">Total: S/ {{ total() | number: '1.2-2' }}</p><button type="button" class="boton" (click)="registrar()">Registrar compra</button></div> }
+</section>
+<section class="caja">
+  <h2>Compras anteriores</h2>
+  @for (c of compras(); track c.id) {
+    <details style="padding: 14px 0; border-bottom: 1px solid var(--linea)">
+      <summary style="min-height: 32px; cursor: pointer"><strong>Compra {{ c.id }}</strong>, {{ c.fecha | date: 'd MMM y' }}, {{ c.proveedor }}, S/ {{ c.total | number: '1.2-2' }}</summary>
+      <ul style="padding: 8px 0 0 22px">@for (d of c.detalles; track $index) { <li>{{ d.cantidad }} × {{ d.producto }}, a S/ {{ d.costoUnitario | number: '1.2-2' }}</li> }</ul>
+    </details>
+  } @empty { <p class="vacio">{{ compras() ? 'Todavía no hay compras.' : 'Cargando…' }}</p> }
+</section>
+</div>

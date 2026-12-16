@@ -1,0 +1,12 @@
+.arriba { margin-top: 14px; }
+.ayuda { margin-top: 10px; font-size: 14px; }
+.cliente { margin-top: 12px; align-items: center; }
+.registrar { display: grid; gap: 14px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--linea); }
+.linea { display: grid; gap: 10px; padding: 18px 0; border-bottom: 1px solid var(--linea); }
+.linea:last-child { border: 0; padding-bottom: 0; }
+.precio { display: flex; align-items: center; gap: 4px; }
+.cantidad { max-width: 150px; }
+fieldset { display: flex; flex-wrap: wrap; gap: 0 22px; margin: 0; padding: 0; border: 0; }
+legend { padding: 0; font-size: 14px; font-weight: 600; }
+.pago { align-items: center; }
+.separado { padding-top: 18px; border-top: 1px solid var(--linea); }
