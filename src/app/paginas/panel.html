@@ -9,7 +9,7 @@
 @if (error()) { <p class="aviso" role="alert">{{ error() }}</p> }
 @if (panel(); as p) {
   <div class="datos">
-    <section class="caja"><h2>Ventas de la semana</h2><p class="cifra">S/ {{ p.ventasSemana.total | number: '1.0-2' }}</p><p class="suave">{{ p.ventasSemana.cantidad }} desde el lunes</p></section>
+    <section class="caja destacada"><h2>Ventas de la semana</h2><p class="cifra">S/ {{ p.ventasSemana.total | number: '1.0-2' }}</p><p class="suave">{{ p.ventasSemana.cantidad }} desde el lunes</p></section>
     <section class="caja"><h2>Por cobrar</h2><p class="cifra">S/ {{ p.porCobrar.total | number: '1.0-2' }}</p><p class="suave">Ventas con saldo: {{ p.porCobrar.cantidad }}</p></section>
     <section class="caja"><h2>Stock bajo</h2><p class="cifra">{{ p.stockBajo.length }}</p><p class="suave">Productos por reponer</p></section>
     <section class="caja"><h2>Placas en trámite</h2><p class="cifra">{{ p.placasEnTramite }}</p><p class="suave"><a routerLink="/placas">Ver placas</a></p></section>

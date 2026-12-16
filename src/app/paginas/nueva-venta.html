@@ -33,9 +33,13 @@
           <div class="par"><p><strong>{{ l.producto.nombre }}</strong><br /><span class="suave">Stock: {{ l.producto.stock }}</span></p>
             <div class="precio"><strong>S/ {{ cantidad(l) * l.producto.precioVenta | number: '1.2-2' }}</strong><button type="button" class="icono" [attr.aria-label]="'Quitar ' + l.producto.nombre" (click)="quitar(l.producto.id)"><app-icono nombre="quitar" /></button></div></div>
           @if (l.producto.conSerie) {
-            <fieldset><legend>Elige los números de serie</legend>
+            <fieldset><legend>Elige las unidades que se lleva</legend>
               @for (u of l.unidades; track u.id) {
-                <label class="marca"><input type="checkbox" [checked]="l.elegidas.includes(u.id)" (change)="marcar(l, u.id)" />{{ u.numeroSerie }}{{ u.color ? ', ' + u.color.toLowerCase() : '' }}</label>
+                <label class="opcion" [class.elegida]="l.elegidas.includes(u.id)">
+                  <input type="checkbox" [checked]="l.elegidas.includes(u.id)" (change)="marcar(l, u.id)" />
+                  @if (u.color) { <app-moto [color]="tono(u.color)" /><b>{{ u.color }}</b> }
+                  <span>{{ u.numeroSerie }}</span>
+                </label>
               }
             </fieldset>
           } @else {

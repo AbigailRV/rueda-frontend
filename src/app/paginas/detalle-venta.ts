@@ -2,13 +2,14 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, ElementRef, effect, inject, input, numberAttribute, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Observable } from 'rxjs';
+import { RouterLink } from '@angular/router';
 import { PasosPlaca } from '../componentes/pasos-placa';
 import { MetodoPago, Venta } from '../modelos/modelos';
 import { METODOS, textoMetodo } from '../modelos/textos';
 import { SesionService } from '../servicios/sesion.service';
 import { TiendaService, mensajeDe } from '../servicios/tienda.service';
 
-@Component({ selector: 'app-detalle-venta', imports: [DatePipe, DecimalPipe, FormsModule, PasosPlaca], templateUrl: './detalle-venta.html' })
+@Component({ selector: 'app-detalle-venta', imports: [DatePipe, DecimalPipe, FormsModule, RouterLink, PasosPlaca], templateUrl: './detalle-venta.html' })
 export class DetalleVentaPagina {
   private tienda = inject(TiendaService);
   protected sesion = inject(SesionService);
@@ -21,6 +22,7 @@ export class DetalleVentaPagina {
   protected textoMetodo = textoMetodo;
   protected venta = signal<Venta | null>(null);
   protected error = signal('');
+  protected aviso = signal(history.state?.nueva ? 'Venta registrada. El stock ya se actualizó.' : '');
   protected errorForm = signal('');
   protected metodo = signal<MetodoPago>('EFECTIVO');
   protected monto = signal<number | null>(null);
@@ -52,7 +54,7 @@ export class DetalleVentaPagina {
 
   private enviar(pedido: Observable<Venta>) {
     pedido.subscribe({
-      next: (v) => { this.venta.set(v); this.cerrar(); },
+      next: (v) => { this.aviso.set(''); this.venta.set(v); this.cerrar(); },
       error: (e) => this.errorForm.set(mensajeDe(e)),
     });
   }

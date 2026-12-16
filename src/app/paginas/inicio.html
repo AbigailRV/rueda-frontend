@@ -1,49 +1,116 @@
 <header>
-  <span class="logo">Rueda</span>
+  <span class="logo">
+    <svg aria-hidden="true" width="30" height="30" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="14" r="11" stroke-width="3" /><path d="M15.5 7.5l-5 7.5h7l-5 6" stroke-width="2.4" /></svg>Rueda
+  </span>
+  <nav aria-label="Principal">
+    <button type="button" (click)="ir('venta')">Cómo funciona</button>
+    <button type="button" (click)="ir('ayuda')">Qué resuelve</button>
+    <button type="button" (click)="ir('preguntas')">Preguntas</button>
+  </nav>
   <a class="entrar" [routerLink]="sesion.sesion() ? sesion.inicio() : '/ingreso'">{{ sesion.sesion() ? 'Ir al sistema' : 'Ingresar' }}</a>
 </header>
-<main>
-  <section class="portada">
+<div class="portada">
+  <div class="frente">
     <div class="texto">
-      <h1>Cada moto, desde que llega hasta que sale con placa</h1>
-      <p>Rueda es el sistema de inventario y ventas para tiendas de motos eléctricas. Reemplaza el Excel y muestra el stock, los saldos y los trámites al día.</p>
-      <div class="acciones">
-        <button type="button" class="boton" [disabled]="cargando()" (click)="probar()">{{ cargando() ? 'Entrando…' : 'Probar como vendedor' }}</button>
-        <a class="boton borde" href="https://github.com/AbigailRV/rueda-backend" target="_blank" rel="noopener">Ver código</a>
-      </div>
-      @if (demora()) { <p role="status">El servidor se está encendiendo. Puede tardar cerca de un minuto.</p> }
+      <h1>Qué motos tienes, cuáles vendiste y quién te debe</h1>
+      <p>Rueda lleva el inventario, las ventas y las placas de tu tienda de motos eléctricas, sin hojas de Excel.</p>
+      <button type="button" class="boton grande" [disabled]="cargando()" (click)="probar()">{{ cargando() ? 'Entrando…' : 'Probar como vendedor' }}</button>
+      @if (demora()) { <p class="chico" role="status">El servidor se está encendiendo. Puede tardar cerca de un minuto.</p> }
+      @else { <p class="chico">No necesitas crear una cuenta.</p> }
       @if (error()) { <p class="aviso" role="alert">{{ error() }}</p> }
     </div>
-    <img src="panel.webp" width="1600" height="1000" alt="Panel de Rueda con las ventas de la semana, los saldos por cobrar y el stock bajo" />
-  </section>
-
-  <section class="recorrido">
-    <h2>El recorrido de una moto</h2>
-    <div class="pasos" role="group" aria-label="Pasos">
-      @for (p of pasos; track p.titulo) {
-        <button type="button" [class.hecho]="$index <= paso()" [attr.aria-pressed]="$index === paso()" (click)="paso.set($index)"><span class="punto"></span>{{ p.titulo }}</button>
-      }
+    <div class="escena" role="img" aria-label="Moto eléctrica con tres etiquetas: su número de serie, lo que falta cobrar y el estado de su placa">
+      <span class="rotulo serie"><small>Serie</small>SU1000-0007</span>
+      <span class="rotulo debe"><small>Falta cobrar</small>S/ 320.00</span>
+      <span class="rotulo placa"><small>Placa</small>En trámite</span>
+      <app-moto class="llega" />
     </div>
-    <div class="detalle" aria-live="polite">
-      <div class="unidad">
-        <strong>Scooter Urbano 1000 W</strong>
-        <span>Serie SU1000-0008</span>
-        <span class="estado">{{ actual().estado }}</span>
+  </div>
+</div>
+
+<main>
+  <section id="venta">
+    <h2>Haz una venta de prueba</h2>
+    <p class="bajada">Así trabaja un vendedor. Elige la moto, cobra una parte y mira qué cambia.</p>
+    <div class="prueba">
+      <div class="formulario" id="formulario">
+        <fieldset [disabled]="vendida()">
+          <legend>1. ¿Qué moto se lleva?</legend>
+          <div class="motos">
+            @for (u of unidades; track u.serie) {
+              <label class="opcion" [class.elegida]="$index === elegida()"><input type="radio" name="moto" [checked]="$index === elegida()" (change)="elegida.set($index)" />@if (vendida() && $index === elegida()) { <em>Vendida</em> }<app-moto [color]="u.color" /><b>{{ u.nombre }}</b><span>{{ u.serie }}</span></label>
+            }
+          </div>
+        </fieldset>
+        <fieldset [disabled]="vendida()">
+          <legend>2. ¿Cuánto paga hoy?</legend>
+          <div class="montos">
+            @for (p of pagos; track p.texto) {
+              <label class="opcion" [class.elegida]="$index === pago()"><input type="radio" name="pago" [checked]="$index === pago()" (change)="pago.set($index)" /><b>{{ p.texto }}</b><span>S/ {{ p.monto | number: '1.2-2' }}</span></label>
+            }
+          </div>
+        </fieldset>
+        @if (vendida()) { <button type="button" class="boton claro grande" (click)="reiniciar()">Hacer otra venta</button> }
+        @else { <button type="button" class="boton grande" (click)="vendida.set(true)">Registrar venta de S/ {{ precio | number: '1.2-2' }}</button> }
       </div>
-      <p>{{ actual().texto }}</p>
+      <div class="resultado" aria-live="polite">
+        <h3>{{ vendida() ? 'Venta registrada' : 'Antes de vender' }}</h3>
+        <dl>
+          <div><dt>Scooter Urbano en stock</dt><dd><b [class.cambio]="vendida()">{{ vendida() ? 2 : 3 }}</b></dd></div>
+          <div><dt>Moto {{ unidad().serie }}</dt><dd><span class="etiqueta" [class.bien]="!vendida()">{{ vendida() ? 'Vendida' : 'Disponible' }}</span></dd></div>
+          <div><dt>Falta cobrar</dt><dd>@if (!vendida()) { <span class="suave">Sin venta</span> } @else if (saldo() && !cobrada()) { <b class="cambio">S/ {{ saldo() | number: '1.2-2' }}</b> } @else { <span class="etiqueta bien">Pagada</span> }</dd></div>
+          <div><dt>Placa</dt><dd>@if (vendida()) { <span class="etiqueta alerta">Pendiente</span> } @else { <span class="suave">Sin trámite</span> }</dd></div>
+        </dl>
+        @if (!vendida()) { <p>Registra la venta y mira esta lista.</p> }
+        @else if (saldo() && !cobrada()) {
+          <p>Unos días después, el cliente vuelve con el resto.</p>
+          <button type="button" class="boton" (click)="cobrada.set(true)">Cobrar S/ {{ saldo() | number: '1.2-2' }}</button>
+        } @else { <p>La venta quedó pagada. Solo falta tramitar la placa.</p> }
+      </div>
     </div>
   </section>
 
-  <section class="roles">
-    <h2>Cada persona ve lo que necesita</h2>
-    <div class="dos">
-      <div><h3>Vendedor</h3><p>Busca productos, registra ventas y pagos, atiende clientes y hace avanzar las placas.</p></div>
-      <div><h3>Administrador</h3><p>Además ve el panel, registra compras, edita productos, anula ventas y crea las cuentas de su equipo.</p></div>
+  <section id="ayuda" class="problemas">
+    <h2>Lo que deja de pasar en tu tienda</h2>
+    <article>
+      <div><h3>Vender una moto que ya no estaba</h3><p>Cada moto y batería tiene su número de serie. Si dos vendedores eligen la misma al mismo tiempo, solo entra una venta.</p></div>
+      <ul class="muestra"><li><span>SU1000-0008</span><span class="etiqueta bien">Disponible</span></li><li><span>SU1000-0007</span><span class="etiqueta">Vendida</span></li><li><span>SU1000-0006</span><span class="etiqueta">Vendida</span></li></ul>
+    </article>
+    <article>
+      <div><h3>Olvidar quién te debe</h3><p>El cliente puede pagar en partes, con efectivo, Yape, Plin, tarjeta o transferencia. El saldo se calcula solo.</p></div>
+      <ul class="muestra"><li><span>Cliente Demo Cuatro</span><b class="debe">S/ 1,700.00</b></li><li><span>Cliente Demo Uno</span><b class="debe">S/ 320.00</b></li><li><span>Empresa Demo SAC</span><span class="etiqueta bien">Pagada</span></li></ul>
+    </article>
+    <article>
+      <div><h3>No saber en qué va una placa</h3><p>Cada moto vendida abre su trámite. Cuando el cliente pregunta, la respuesta está en la pantalla.</p></div>
+      <ol class="tramite"><li class="hecho">Pendiente</li><li class="hecho actual">En trámite</li><li>Lista</li><li>Entregada</li></ol>
+    </article>
+  </section>
+
+  <section id="equipo">
+    <h2>Cada persona con su cuenta</h2>
+    <p class="bajada">El administrador crea las cuentas y decide qué puede hacer cada quien.</p>
+    <table>
+      <thead><tr><th scope="col">Tarea</th><th scope="col">Vendedor</th><th scope="col">Administrador</th></tr></thead>
+      <tbody>@for (p of permisos; track p.tarea) { <tr><th scope="row">{{ p.tarea }}</th><td [class.no]="!p.vendedor">@if (p.vendedor) { <ng-container [ngTemplateOutlet]="si" /> } @else { No }</td><td><ng-container [ngTemplateOutlet]="si" /></td></tr> }</tbody>
+    </table>
+  </section>
+
+  <section id="preguntas">
+    <h2>Preguntas frecuentes</h2>
+    <div class="lista">
+      <details><summary>¿Cómo consigo una cuenta?</summary><p>Te la crea el administrador de tu tienda. No hay registro público porque el sistema guarda datos de clientes.</p></details>
+      <details><summary>¿Funciona en el celular?</summary><p>Sí. Se abre en el navegador del celular o de la computadora, sin instalar nada.</p></details>
+      <details><summary>¿Qué pasa si registro mal una venta?</summary><p>El administrador la anula mientras la placa siga pendiente. La moto vuelve al stock y la venta queda en el historial.</p></details>
+      <details><summary>¿Emite boletas o facturas electrónicas?</summary><p>Todavía no. Registra la venta y los pagos, pero el comprobante se emite aparte.</p></details>
+      <details><summary>¿Los datos de esta página son reales?</summary><p>No. La tienda, los clientes y las ventas son de ejemplo, para que puedas probar sin cuidado.</p></details>
     </div>
-    <p class="nota">No hay registro público. Es un sistema interno con datos de clientes, por eso cada cuenta la crea el administrador.</p>
+  </section>
+
+  <section class="cierre">
+    <div><h2>Ahora míralo por dentro</h2><p>Entra como vendedor y registra una venta completa.</p>
+      <button type="button" class="boton grande" [disabled]="cargando()" (click)="probar()">{{ cargando() ? 'Entrando…' : 'Probar como vendedor' }}</button></div>
+    <div class="fila-motos" aria-hidden="true">@for (u of unidades; track u.serie) { <app-moto [color]="u.color" /> }</div>
   </section>
 </main>
-<footer>
-  <p>Proyecto de Abigail Raymundo con Angular, Spring Boot y PostgreSQL. La tienda y sus datos son inventados.</p>
-  <p><a href="https://github.com/AbigailRV/rueda-backend" target="_blank" rel="noopener">Código del servidor</a> <a href="https://github.com/AbigailRV/rueda-frontend" target="_blank" rel="noopener">Código de las pantallas</a></p>
-</footer>
+<ng-template #si><svg role="img" aria-label="Sí" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#14213d" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="11" fill="#ffd23f" stroke="none" /><path d="M6.5 11.5l3 3 6-7" stroke-width="2.4" /></svg></ng-template>
+<app-pie />

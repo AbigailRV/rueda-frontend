@@ -1,6 +1,8 @@
 <div class="pagina">
 @if (error()) { <p class="aviso" role="alert">{{ error() }}</p> }
 @if (venta(); as v) {
+  <p><a routerLink="/ventas">Volver a ventas</a></p>
+  @if (aviso()) { <p class="aviso ok" role="status">{{ aviso() }}</p> }
   <div class="cabecera">
     <h1>Venta {{ v.id }}</h1>
     @if (v.estado === 'REGISTRADA') {

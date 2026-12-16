@@ -3,10 +3,11 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { environment } from '../../environments/environment';
 import { SesionService } from '../servicios/sesion.service';
 import { Icono } from './icono';
+import { Moto } from './moto';
 
 @Component({
   selector: 'app-marco',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icono],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icono, Moto],
   templateUrl: './marco.html',
   styleUrl: './marco.css',
 })

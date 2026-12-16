@@ -4,18 +4,20 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { FormCliente } from '../componentes/form-cliente';
 import { Icono } from '../componentes/icono';
+import { Moto, tonoMoto } from '../componentes/moto';
 import { Cliente, MetodoPago, PagoNuevo, Producto, TipoDocumento, Unidad } from '../modelos/modelos';
 import { METODOS, redondear, textoMetodo } from '../modelos/textos';
 import { TiendaService, mensajeDe } from '../servicios/tienda.service';
 
 interface Linea { producto: Producto; cantidad: number; unidades: Unidad[]; elegidas: number[] }
 
-@Component({ selector: 'app-nueva-venta', imports: [DecimalPipe, FormsModule, RouterLink, Icono, FormCliente], templateUrl: './nueva-venta.html', styleUrl: './nueva-venta.css' })
+@Component({ selector: 'app-nueva-venta', imports: [DecimalPipe, FormsModule, RouterLink, Icono, FormCliente, Moto], templateUrl: './nueva-venta.html', styleUrl: './nueva-venta.css' })
 export class NuevaVenta {
   private tienda = inject(TiendaService);
   private router = inject(Router);
 
   protected metodos = METODOS;
+  protected tono = tonoMoto;
   protected textoMetodo = textoMetodo;
 
   protected tipo = signal<TipoDocumento>('DNI');
@@ -104,7 +106,7 @@ export class NuevaVenta {
       detalles: this.lineas().map((l) => ({ productoId: l.producto.id, cantidad: Number(this.cantidad(l)), unidadIds: l.elegidas })),
       pagos: this.pagos(),
     }).subscribe({
-      next: (v) => this.router.navigate(['/ventas', v.id]),
+      next: (v) => this.router.navigate(['/ventas', v.id], { state: { nueva: true } }),
       error: (e) => { this.error.set(mensajeDe(e)); this.guardando.set(false); },
     });
   }

@@ -17,7 +17,7 @@ import { TiendaService, mensajeDe } from '../servicios/tienda.service';
         </li>
       }
     </ol>
-    @if (placa().numero) { <p class="numero">{{ placa().numero }}</p> }
+    @if (placa().numero) { <p class="numero"><span class="placa-numero">{{ placa().numero }}</span></p> }
     @if (siguiente(); as s) {
       <form class="pila" (ngSubmit)="avanzar()">
         @if (s.valor === 'LISTA') { <label class="campo">Número de placa<input name="numero" placeholder="1234-AB" autocomplete="off" required [(ngModel)]="numero" /></label> }
@@ -31,8 +31,8 @@ import { TiendaService, mensajeDe } from '../servicios/tienda.service';
     li { display: flex; gap: 14px; color: var(--suave); }
     .punto { flex: none; width: 22px; height: 22px; border: 2px solid #8b95ad; border-radius: 50%; }
     .hecho { color: var(--tinta); }
-    .hecho .punto { background: var(--azul); border-color: var(--azul); }
-    .numero { display: inline-block; margin-bottom: 16px; padding: 6px 16px; border: 2px solid var(--tinta); border-radius: 8px; font-size: 20px; font-weight: 800; letter-spacing: 0.06em; }
+    .hecho .punto { background: var(--sol); border-color: var(--tinta); }
+    .numero { margin-bottom: 18px; font-size: 22px; }
   `,
 })
 export class PasosPlaca {
