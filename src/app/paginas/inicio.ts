@@ -22,6 +22,7 @@ export class Inicio {
     { id: 'placas', titulo: 'Placas', texto: 'En qué paso va el trámite de cada moto vendida.' },
   ];
   protected vista = signal(0);
+  protected toque = 0;
   protected colores = ['#2f55d4', '#d43d3d', '#17845a'];
 
   protected permisos = [
@@ -36,6 +37,13 @@ export class Inicio {
 
   constructor() {
     if (!environment.demo) fetch(environment.apiUrl.replace(/\/api$/, '/v3/api-docs'), { mode: 'no-cors' }).catch(() => {});
+  }
+
+  mover(paso: number) {
+    this.vista.update((v) => (v + paso + this.pantallas.length) % this.pantallas.length);
+  }
+  deslizar(fin: number) {
+    if (Math.abs(fin - this.toque) > 50) this.mover(fin < this.toque ? 1 : -1);
   }
 
   ir(id: string) {

@@ -31,19 +31,21 @@
 <main>
   <section id="como">
     <h2>Así se trabaja con Rueda</h2>
-    <div class="recorrido">
     <div class="pestanas" role="group" aria-label="Pantallas del sistema">
-      @for (p of pantallas; track p.id) { <button type="button" [attr.aria-pressed]="$index === vista()" (click)="vista.set($index)"><b>{{ p.titulo }}</b><span>{{ p.texto }}</span></button> }
+      @for (p of pantallas; track p.id) { <button type="button" [attr.aria-pressed]="$index === vista()" (click)="vista.set($index)">{{ p.titulo }}</button> }
     </div>
-    <p class="leyenda" aria-hidden="true">{{ pantallas[vista()].texto }}</p>
-    <div class="pantalla">
-      @for (p of pantallas; track p.id) {
-        <picture [hidden]="$index !== vista()">
-          <source media="(max-width: 700px)" [srcset]="'pantallas/' + p.id + '-movil.webp'" width="780" height="1120" />
-          <img [src]="'pantallas/' + p.id + '.webp'" width="1920" height="1140" [alt]="'Pantalla de ' + p.titulo + ' en Rueda'" />
-        </picture>
-      }
-    </div>
+    <p class="leyenda" aria-live="polite">{{ pantallas[vista()].texto }}</p>
+    <div class="carrusel" (touchstart)="toque = $event.touches[0].clientX" (touchend)="deslizar($event.changedTouches[0].clientX)">
+      <button type="button" class="flecha" aria-label="Pantalla anterior" (click)="mover(-1)"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7" /></svg></button>
+      <div class="pantalla">
+        @for (p of pantallas; track p.id) {
+          <picture [hidden]="$index !== vista()">
+            <source media="(max-width: 700px)" [srcset]="'pantallas/' + p.id + '-movil.webp'" width="780" height="1120" />
+            <img [src]="'pantallas/' + p.id + '.webp'" width="1920" height="1140" [alt]="'Pantalla de ' + p.titulo + ' en Rueda'" />
+          </picture>
+        }
+      </div>
+      <button type="button" class="flecha" aria-label="Pantalla siguiente" (click)="mover(1)"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7" /></svg></button>
     </div>
   </section>
 
