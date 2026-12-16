@@ -30,10 +30,21 @@
 
 <main>
   <section id="como">
-    <h2>De la compra a la placa, en cuatro pasos</h2>
-    <ol class="pasos">
-      @for (p of pasos; track p.titulo) { <li><h3>{{ p.titulo }}</h3><p>{{ p.texto }}</p></li> }
-    </ol>
+    <h2>Así se trabaja con Rueda</h2>
+    <div class="recorrido">
+    <div class="pestanas" role="group" aria-label="Pantallas del sistema">
+      @for (p of pantallas; track p.id) { <button type="button" [attr.aria-pressed]="$index === vista()" (click)="vista.set($index)"><b>{{ p.titulo }}</b><span>{{ p.texto }}</span></button> }
+    </div>
+    <p class="leyenda" aria-hidden="true">{{ pantallas[vista()].texto }}</p>
+    <div class="pantalla">
+      @for (p of pantallas; track p.id) {
+        <picture [hidden]="$index !== vista()">
+          <source media="(max-width: 700px)" [srcset]="'pantallas/' + p.id + '-movil.webp'" width="780" height="1120" />
+          <img [src]="'pantallas/' + p.id + '.webp'" width="1920" height="1140" [alt]="'Pantalla de ' + p.titulo + ' en Rueda'" />
+        </picture>
+      }
+    </div>
+    </div>
   </section>
 
   <section id="ayuda" class="problemas">

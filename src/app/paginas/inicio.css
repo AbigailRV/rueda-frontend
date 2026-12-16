@@ -30,11 +30,19 @@ h2 { font-size: clamp(28px, 3.4vw, 40px); font-weight: 800; line-height: 1.12; l
 .bajada { max-width: 56ch; margin-top: 10px; font-size: 18px; color: var(--suave); }
 h3 { margin: 0; font-size: 22px; font-weight: 800; line-height: 1.25; }
 
-.pasos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 36px; margin-top: 44px; padding: 0; list-style: none; }
-.pasos li { padding-top: 22px; border-top: 3px solid var(--tinta); }
-.pasos h3 { font-size: clamp(28px, 2.9vw, 38px); letter-spacing: -0.025em; }
-.pasos p { margin-top: 10px; font-size: 17px; line-height: 1.55; color: var(--suave); }
+.recorrido { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.7fr); gap: 48px; align-items: center; margin-top: 36px; }
+.pestanas { display: grid; }
+.pestanas button { display: grid; gap: 4px; padding: 16px 0 16px 20px; border: 0; border-left: 3px solid var(--linea); background: none; text-align: left; cursor: pointer; }
+.pestanas b { font-size: 19px; color: var(--suave); }
+.pestanas span { font-size: 15px; line-height: 1.5; color: var(--suave); }
+.pestanas button:hover b, .pestanas [aria-pressed='true'] b { color: var(--tinta); }
+.pestanas [aria-pressed='true'] { border-color: var(--tinta); }
+.leyenda { display: none; }
+.pantalla { border: 1px solid #d5dae5; border-radius: 12px; overflow: hidden; box-shadow: 0 24px 60px -20px rgb(20 33 61 / 0.28); }
+.pantalla img { display: block; width: 100%; height: auto; }
+picture[hidden] { display: none; }
 
+.problemas { padding-top: 136px; }
 .problemas article { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 64px; align-items: center; padding-block: 40px; border-bottom: 1px solid var(--linea); }
 .problemas article:last-child { border: 0; padding-bottom: 0; }
 article p { max-width: 50ch; margin-top: 10px; font-size: 17px; line-height: 1.6; color: var(--suave); }
@@ -80,6 +88,13 @@ td svg { display: block; margin: auto; }
 @keyframes llegar { from { translate: -110% 0; } }
 @keyframes caer { from { translate: 0 -26px; opacity: 0; } }
 
+@media (max-width: 1080px) {
+  .recorrido { display: block; margin-top: 22px; }
+  .pestanas { display: flex; gap: 32px; border-bottom: 1px solid var(--linea); }
+  .pestanas button { min-height: 50px; align-content: center; margin-bottom: -1px; padding: 0; border-left: 0; border-bottom: 3px solid transparent; }
+  .pestanas span { display: none; }
+  .leyenda { display: block; margin: 18px 0 22px; font-size: 18px; line-height: 1.5; color: var(--suave); }
+}
 @media (max-width: 860px) {
   nav { display: none; }
   .entrar { margin-left: auto; }
@@ -92,16 +107,16 @@ td svg { display: block; margin: auto; }
   .rotulo { padding: 8px 12px 8px 28px; font-size: 16px; }
   .rotulo small { font-size: 13px; }
   .rotulo::before { left: 11px; }
-  section { padding-block: 64px 0; }
-  .pasos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 24px; margin-top: 28px; }
+  section, .problemas { padding-block: 64px 0; }
   .problemas article { grid-template-columns: minmax(0, 1fr); }
   .problemas article { gap: 22px; padding-block: 32px; }
   .cierre { grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 72px; padding-block: 48px 0; }
   .cierre > div:first-child { padding-bottom: 32px; }
 }
 @media (max-width: 520px) {
-  .pasos { grid-template-columns: minmax(0, 1fr); gap: 26px; }
-  .pasos li { padding-top: 16px; }
+  .pestanas { justify-content: space-between; gap: 8px; }
+  .pestanas b { font-size: 16px; }
+  .leyenda { min-height: 3em; font-size: 17px; }
   thead th:not(:first-child), td { width: auto; font-size: 14px; }
   tbody th { font-size: 15px; }
 }

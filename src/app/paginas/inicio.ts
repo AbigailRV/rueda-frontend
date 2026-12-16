@@ -15,12 +15,13 @@ export class Inicio {
   protected demora = signal(false);
   protected error = signal('');
 
-  protected pasos = [
-    { titulo: 'Compras', texto: 'Registras lo que llega del proveedor y el stock sube.' },
-    { titulo: 'Vendes', texto: 'Eliges al cliente y sus productos. El stock baja al instante.' },
-    { titulo: 'Cobras', texto: 'Todo junto o en partes. El saldo siempre está a la vista.' },
-    { titulo: 'Entregas', texto: 'Sigues el trámite de la placa hasta que el cliente la recoge.' },
+  protected pantallas = [
+    { id: 'panel', titulo: 'Panel', texto: 'Cuánto vendiste esta semana, cuánto falta cobrar y qué hay que reponer.' },
+    { id: 'inventario', titulo: 'Inventario', texto: 'Cada producto con su precio, su stock y un aviso cuando queda poco.' },
+    { id: 'ventas', titulo: 'Ventas', texto: 'Todas las ventas en una lista, con lo que ya está pagado y lo que falta.' },
+    { id: 'placas', titulo: 'Placas', texto: 'En qué paso va el trámite de cada moto vendida.' },
   ];
+  protected vista = signal(0);
   protected colores = ['#2f55d4', '#d43d3d', '#17845a'];
 
   protected permisos = [
