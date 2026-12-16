@@ -1,4 +1,4 @@
-:host { --borde-pagina: max(24px, calc((100vw - 1160px) / 2)); display: block; background: #fff; overflow-x: clip; }
+:host { --borde-pagina: max(24px, calc((100vw - 1160px) / 2)); --elegida: #fff; display: block; background: #fff; overflow-x: clip; }
 .portada { background: var(--sol); border-bottom: 9px solid var(--tinta); overflow: clip; }
 header, .frente, section { padding-inline: var(--borde-pagina); }
 header { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 32px; padding-block: 14px; background: var(--sol); }
@@ -41,11 +41,12 @@ dl { margin: 0; }
 dl div { display: flex; justify-content: space-between; align-items: center; gap: 14px; min-height: 58px; border-bottom: 1px solid #cfd6e6; }
 dd { margin: 0; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 dd b { font-size: 20px; }
-.cambio { padding: 2px 8px; border-radius: 5px; background: var(--sol); }
+.cambio { padding: 2px 10px; border-radius: 6px; background: #e3e8f4; }
+.opcion.elegida { box-shadow: 0 6px 18px rgb(20 33 61 / 0.14); }
 .resultado { min-height: 440px; }
 .resultado p { line-height: 1.55; }
 .resultado .boton { align-self: start; }
-em { position: absolute; z-index: 1; top: 10px; right: 8px; rotate: 6deg; padding: 3px 12px; border: 3px solid var(--tinta); border-radius: 6px; background: var(--sol); font-style: normal; font-weight: 800; animation: sello 0.25s ease-out; }
+em { position: absolute; z-index: 1; bottom: 12px; right: 10px; padding: 4px 12px; border-radius: 6px; background: var(--tinta); color: #fff; font-size: 14px; font-style: normal; font-weight: 800; animation: sello 0.25s ease-out; }
 @keyframes sello { from { scale: 1.8; opacity: 0; } }
 
 .problemas article { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 64px; align-items: center; padding-block: 40px; border-bottom: 1px solid var(--linea); }
@@ -116,7 +117,7 @@ td svg { display: block; margin: auto; }
   .motos label { grid-template-columns: 84px 1fr; column-gap: 16px; align-items: center; padding: 10px 14px; }
   .motos app-moto { grid-row: span 2; margin: 0; }
   .motos b { align-self: end; } .motos span { align-self: start; }
-  em { top: -9px; right: 10px; font-size: 14px; padding: 1px 10px; border-width: 2px; }
+  em { bottom: 50%; right: 12px; translate: 0 50%; padding: 3px 8px; font-size: 13px; }
   .montos label { grid-template-columns: 1fr auto; align-items: center; }
   thead th:not(:first-child), td { width: auto; font-size: 14px; }
   tbody th { font-size: 15px; }

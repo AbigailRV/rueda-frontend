@@ -29,9 +29,9 @@ import { TiendaService, mensajeDe } from '../servicios/tienda.service';
   styles: `
     ol { display: grid; gap: 16px; margin-bottom: 18px; padding: 0; list-style: none; }
     li { display: flex; gap: 14px; color: var(--suave); }
-    .punto { flex: none; width: 22px; height: 22px; border: 2px solid #8b95ad; border-radius: 50%; }
+    .punto { flex: none; width: 22px; height: 22px; border: 2px solid var(--borde); border-radius: 50%; }
     .hecho { color: var(--tinta); }
-    .hecho .punto { background: var(--sol); border-color: var(--tinta); }
+    .hecho .punto { background: var(--sol); border-color: var(--sol); }
     .numero { margin-bottom: 18px; font-size: 22px; }
   `,
 })
