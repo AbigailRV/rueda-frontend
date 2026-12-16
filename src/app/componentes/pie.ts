@@ -8,7 +8,7 @@ import { Router, RouterLink } from '@angular/router';
     <div class="columnas-pie">
       <div class="marca-pie"><strong>Rueda</strong><p>Inventario, ventas y placas para tiendas de motos eléctricas.</p></div>
       <nav aria-label="Producto"><h2>Producto</h2>
-        <a href="#/" (click)="$event.preventDefault(); ir('venta')">Cómo funciona</a><a href="#/" (click)="$event.preventDefault(); ir('ayuda')">Qué resuelve</a><a href="#/" (click)="$event.preventDefault(); ir('equipo')">Roles del equipo</a></nav>
+        <a href="#/" (click)="$event.preventDefault(); ir('como')">Cómo funciona</a><a href="#/" (click)="$event.preventDefault(); ir('ayuda')">Qué resuelve</a><a href="#/" (click)="$event.preventDefault(); ir('equipo')">Roles del equipo</a></nav>
       <nav aria-label="Soporte"><h2>Soporte</h2>
         <a href="#/" (click)="$event.preventDefault(); ir('preguntas')">Preguntas frecuentes</a><a href="mailto:abigail.raymundo.v@gmail.com?subject=Rueda">Escribir un correo</a></nav>
       <nav aria-label="Cuenta"><h2>Cuenta</h2>

@@ -1,5 +1,5 @@
-import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { environment } from '../../environments/environment';
 import { Moto } from '../componentes/moto';
@@ -7,7 +7,7 @@ import { Pie } from '../componentes/pie';
 import { SesionService } from '../servicios/sesion.service';
 import { mensajeDe } from '../servicios/tienda.service';
 
-@Component({ selector: 'app-inicio', imports: [DecimalPipe, NgTemplateOutlet, RouterLink, Moto, Pie], templateUrl: './inicio.html', styleUrl: './inicio.css' })
+@Component({ selector: 'app-inicio', imports: [NgTemplateOutlet, RouterLink, Moto, Pie], templateUrl: './inicio.html', styleUrl: './inicio.css' })
 export class Inicio {
   protected sesion = inject(SesionService);
   private router = inject(Router);
@@ -15,19 +15,13 @@ export class Inicio {
   protected demora = signal(false);
   protected error = signal('');
 
-  protected precio = 3200;
-  protected unidades = [
-    { serie: 'SU1000-0008', nombre: 'Azul', color: '#2f55d4' },
-    { serie: 'SU1000-0009', nombre: 'Roja', color: '#d43d3d' },
-    { serie: 'SU1000-0010', nombre: 'Verde', color: '#17845a' },
+  protected pasos = [
+    { titulo: 'Compras', texto: 'Registras lo que llega del proveedor y el stock sube.' },
+    { titulo: 'Vendes', texto: 'Eliges al cliente y sus productos. El stock baja al instante.' },
+    { titulo: 'Cobras', texto: 'Todo junto o en partes. El saldo siempre está a la vista.' },
+    { titulo: 'Entregas', texto: 'Sigues el trámite de la placa hasta que el cliente la recoge.' },
   ];
-  protected pagos = [{ texto: 'Todo', monto: 3200 }, { texto: 'La mitad', monto: 1600 }, { texto: 'Una parte', monto: 500 }];
-  protected elegida = signal(0);
-  protected pago = signal(1);
-  protected vendida = signal(false);
-  protected cobrada = signal(false);
-  protected unidad = computed(() => this.unidades[this.elegida()]);
-  protected saldo = computed(() => this.precio - this.pagos[this.pago()].monto);
+  protected colores = ['#2f55d4', '#d43d3d', '#17845a'];
 
   protected permisos = [
     { tarea: 'Buscar productos y ver el stock', vendedor: true },
@@ -41,11 +35,6 @@ export class Inicio {
 
   constructor() {
     if (!environment.demo) fetch(environment.apiUrl.replace(/\/api$/, '/v3/api-docs'), { mode: 'no-cors' }).catch(() => {});
-  }
-
-  reiniciar() {
-    this.vendida.set(false);
-    this.cobrada.set(false);
   }
 
   ir(id: string) {
