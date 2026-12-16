@@ -1,5 +1,5 @@
 <section class="portada">
-  <span class="logo">Rueda</span>
+  <a class="logo" routerLink="/">Rueda</a>
   <svg aria-hidden="true" viewBox="0 0 480 300" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
     <path d="M20 262H460" stroke="#41558a" stroke-width="5" />
     <circle cx="110" cy="214" r="44" /><circle cx="370" cy="214" r="44" />
@@ -14,7 +14,7 @@
   <form (ngSubmit)="entrar()">
     <div>
       <h1>Ingresar</h1>
-      <p class="suave">Usa tu correo y contraseña.</p>
+      <p class="suave">Tu cuenta la crea el administrador de la tienda.</p>
     </div>
     <label class="campo">Correo<input type="email" name="correo" autocomplete="username" required [(ngModel)]="correo" /></label>
     <label class="campo">Contraseña<input type="password" name="clave" autocomplete="current-password" required [(ngModel)]="clave" /></label>

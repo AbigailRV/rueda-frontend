@@ -2,10 +2,10 @@ import { HttpErrorResponse, HttpInterceptorFn, HttpRequest, HttpResponse } from 
 import { delay, of, throwError } from 'rxjs';
 import {
   Cliente, ClienteNuevo, Compra, CompraNueva, EstadoPlaca, PagoNuevo, Panel, Placa, Producto, ProductoNuevo,
-  Rol, Venta, VentaNueva, VentaResumen,
+  Usuario, UsuarioCambio, UsuarioNuevo, Venta, VentaNueva, VentaResumen,
 } from '../modelos/modelos';
 import { PASOS_PLACA, redondear } from '../modelos/textos';
-import { BaseDemo, CATEGORIA_MOTOS, PlacaDemo, VentaDemo, crearBase } from './datos-demo';
+import { BaseDemo, CATEGORIA_MOTOS, PlacaDemo, UsuarioDemo, VentaDemo, crearBase } from './datos-demo';
 
 class ErrorApi extends Error {
   constructor(readonly estado: number, mensaje: string) { super(mensaje); }
@@ -20,9 +20,33 @@ export class TiendaDemo {
   constructor(private db: BaseDemo = crearBase()) {}
 
   ingresar(correo: string, clave: string) {
-    const u = this.db.usuarios.find((x) => x.correo === correo?.trim().toLowerCase() && x.clave === clave);
+    const u = this.db.usuarios.find((x) => x.correo === correo?.trim().toLowerCase() && x.clave === clave && x.activo);
     exigir(u, 'El correo o la contraseña no son correctos.', 401);
-    return { token: `demo-${u!.rol}`, nombre: u!.nombre, rol: u!.rol };
+    return { token: `demo-${u!.id}`, nombre: u!.nombre, rol: u!.rol };
+  }
+
+  activo(id: number) { return this.db.usuarios.find((u) => u.id === id && u.activo); }
+  usuarios(yo: number) { return this.db.usuarios.map((u) => this.verUsuario(u, yo)); }
+
+  crearUsuario(datos: UsuarioNuevo, yo: number): Usuario {
+    const correo = datos.correo?.trim().toLowerCase();
+    exigir(datos.nombre?.trim(), 'Escribe el nombre.');
+    exigir(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo ?? ''), 'Revisa el correo.');
+    this.revisarClave(datos.clave);
+    exigir(!this.db.usuarios.some((u) => u.correo === correo), 'Ya existe un usuario con ese correo.', 409);
+    const u: UsuarioDemo = { id: siguienteId(this.db.usuarios), nombre: datos.nombre.trim(), correo, clave: datos.clave, rol: datos.rol, activo: true };
+    this.db.usuarios.push(u);
+    return this.verUsuario(u, yo);
+  }
+
+  editarUsuario(id: number, datos: UsuarioCambio, yo: number): Usuario {
+    const u = this.db.usuarios.find((x) => x.id === id);
+    exigir(u, 'No se encontró el usuario.', 404);
+    exigir(datos.nombre?.trim(), 'Escribe el nombre.');
+    exigir(id !== yo || (datos.rol === u!.rol && datos.activo), 'No puedes cambiar tu propio rol ni desactivarte.', 409);
+    if (datos.clave !== null) this.revisarClave(datos.clave);
+    Object.assign(u!, { nombre: datos.nombre.trim(), rol: datos.rol, activo: datos.activo, clave: datos.clave ?? u!.clave });
+    return this.verUsuario(u!, yo);
   }
 
   categorias() { return this.db.categorias; }
@@ -229,6 +253,12 @@ export class TiendaDemo {
     };
   }
 
+  private verUsuario({ id, nombre, correo, rol, activo }: UsuarioDemo, yo: number): Usuario {
+    return { id, nombre, correo, rol, activo, propio: id === yo };
+  }
+  private revisarClave(clave: string) {
+    exigir(clave?.length >= 8 && clave.length <= 60, 'La contraseña debe tener entre 8 y 60 caracteres.');
+  }
   private revisarPagos(pagos: PagoNuevo[], maximo: number) {
     exigir(pagos.every((p) => p.monto > 0), 'El monto del pago debe ser mayor que cero.');
     exigir(suma(pagos.map((p) => p.monto)) <= maximo, `Los pagos superan lo que falta cobrar (S/ ${maximo.toFixed(2)}).`);
@@ -257,10 +287,10 @@ export function atender(t: TiendaDemo, req: HttpRequest<unknown>): unknown {
   const id = Number(ruta.match(/\/(\d+)/)?.[1]);
   if (clave === 'POST /auth/ingresar') return t.ingresar(b.correo, b.clave);
 
-  const rol = req.headers.get('Authorization')?.replace('Bearer demo-', '') as Rol | undefined;
-  exigir(rol, 'Vuelve a ingresar.', 401);
-  const soloAdmin = ['GET /panel', 'GET /compras', 'GET /proveedores', 'POST /productos', 'PUT /productos/:id', 'POST /compras', 'POST /ventas/:id/anular'];
-  exigir(rol === 'ADMIN' || !soloAdmin.includes(clave), 'Tu usuario no tiene permiso para hacer esto.', 403);
+  const yo = t.activo(Number(req.headers.get('Authorization')?.replace('Bearer demo-', '')));
+  exigir(yo, 'Vuelve a ingresar.', 401);
+  const soloAdmin = ['GET /usuarios', 'POST /usuarios', 'PUT /usuarios/:id', 'GET /panel', 'GET /compras', 'GET /proveedores', 'POST /productos', 'PUT /productos/:id', 'POST /compras', 'POST /ventas/:id/anular'];
+  exigir(yo!.rol === 'ADMIN' || !soloAdmin.includes(clave), 'Tu usuario no tiene permiso para hacer esto.', 403);
 
   switch (clave) {
     case 'GET /panel': return t.panel();
@@ -276,9 +306,12 @@ export function atender(t: TiendaDemo, req: HttpRequest<unknown>): unknown {
     case 'POST /compras': return t.registrarCompra(b);
     case 'GET /ventas': return t.ventas();
     case 'GET /ventas/:id': return t.venta(id);
-    case 'POST /ventas': return t.registrarVenta(b, rol === 'ADMIN' ? 'Usuario administrador' : 'Usuario vendedor');
+    case 'POST /ventas': return t.registrarVenta(b, yo!.nombre);
     case 'POST /ventas/:id/pagos': return t.agregarPago(id, b);
     case 'POST /ventas/:id/anular': return t.anular(id);
+    case 'GET /usuarios': return t.usuarios(yo!.id);
+    case 'POST /usuarios': return t.crearUsuario(b, yo!.id);
+    case 'PUT /usuarios/:id': return t.editarUsuario(id, b, yo!.id);
     case 'GET /placas': return t.placas();
     case 'PATCH /placas/:id': return t.cambiarPlaca(id, b.estado, b.numero);
     default: throw new ErrorApi(404, 'La ruta no existe.');

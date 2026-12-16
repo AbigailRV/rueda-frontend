@@ -1,0 +1,46 @@
+:host { display: block; background: #fff; overflow-x: clip; }
+header, section, footer { padding-inline: max(24px, calc((100vw - 1200px) / 2)); }
+header { display: flex; justify-content: space-between; align-items: center; padding-block: 20px; background: var(--tinta); color: #fff; }
+.logo { font-size: 24px; font-weight: 800; }
+.entrar { display: grid; place-items: center; min-height: 44px; color: #fff; }
+.portada { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 56px; align-items: center; padding-block: 48px 96px; background: var(--tinta); color: #fff; }
+.texto { display: grid; gap: 22px; }
+h1 { font-size: clamp(32px, 4vw, 50px); line-height: 1.08; text-wrap: balance; }
+.texto > p:not(.aviso) { max-width: 46ch; font-size: 18px; line-height: 1.55; color: #d3daea; }
+.borde { background: transparent; border-color: #7f8db5; color: #fff; }
+.borde:hover { background: #2b3d6b; }
+.portada .boton { min-height: 48px; }
+img { display: block; width: 100%; height: auto; border-radius: 12px; }
+h2 { font-size: clamp(26px, 3vw, 34px); font-weight: 800; line-height: 1.15; }
+.recorrido { padding-block: 88px; }
+.pasos { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 40px; }
+.pasos button { position: relative; display: grid; gap: 14px; justify-items: start; padding: 0 12px 8px 0; border: 0; background: none; text-align: left; font-size: 18px; font-weight: 700; color: var(--suave); cursor: pointer; }
+.pasos button::before { content: ''; position: absolute; top: 13px; left: 0; right: 0; height: 4px; background: var(--linea); }
+.pasos button:last-child::before { right: auto; width: 14px; }
+.pasos button.hecho { color: var(--tinta); }
+.pasos button.hecho:has(+ .hecho)::before { background: var(--azul); }
+.punto { position: relative; width: 30px; height: 30px; border: 4px solid var(--borde); border-radius: 50%; background: #fff; }
+.hecho .punto { border-color: var(--azul); }
+[aria-pressed='true'] .punto { background: var(--azul); }
+.detalle { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 40px; align-items: center; margin-top: 32px; padding: 32px; border-radius: 12px; background: var(--fondo); }
+.unidad { display: grid; gap: 6px; justify-items: start; }
+.unidad strong { font-size: 20px; }
+.estado { margin-top: 8px; padding: 6px 14px; border-radius: 99px; background: #e6ebfc; color: var(--enlace); font-weight: 700; }
+.detalle p { max-width: 48ch; min-height: 3.1em; font-size: 20px; line-height: 1.55; }
+.roles { padding-block: 0 96px; }
+.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 28px; }
+h3 { margin: 0 0 8px; font-size: 20px; }
+.dos p, .nota { max-width: 56ch; font-size: 17px; line-height: 1.6; }
+.nota { margin-top: 32px; color: var(--suave); }
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 40px; padding-block: 32px; background: var(--tinta); color: #d3daea; }
+footer a { display: inline-block; padding-block: 10px; margin-right: 20px; color: #fff; }
+footer p { max-width: 60ch; align-self: center; }
+@media (max-width: 860px) {
+  .portada { grid-template-columns: minmax(0, 1fr); gap: 36px; padding-block: 28px 56px; }
+  .recorrido { padding-block: 56px; }
+  .pasos button { font-size: 14px; }
+  .detalle { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 24px; }
+  .detalle p { font-size: 17px; min-height: 6.2em; }
+  .dos { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .roles { padding-block: 0 64px; }
+}

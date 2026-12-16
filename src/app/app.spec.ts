@@ -70,6 +70,14 @@ describe('reglas de la tienda', () => {
     expect(t.cambiarPlaca(p.id, 'LISTA', '1234-ab').numero).toBe('1234-AB');
   });
 
+  it('un usuario desactivado ya no entra', () => {
+    const u = t.crearUsuario({ nombre: 'Nuevo', correo: ' Nuevo@Demo.test ', clave: 'demo1234', rol: 'VENDEDOR' }, 1);
+    expect(t.ingresar('nuevo@demo.test', 'demo1234').rol).toBe('VENDEDOR');
+    t.editarUsuario(u.id, { nombre: 'Nuevo', rol: 'VENDEDOR', activo: false, clave: null }, 1);
+    expect(() => t.ingresar('nuevo@demo.test', 'demo1234')).toThrow('no son correctos');
+    expect(() => t.editarUsuario(1, { nombre: 'Admin', rol: 'VENDEDOR', activo: true, clave: null }, 1)).toThrow('tu propio rol');
+  });
+
   it('las series libres siempre cuadran con el stock', () => {
     for (const p of t.productos().filter((x) => x.conSerie)) expect(t.unidades(p.id).length).toBe(p.stock);
   });

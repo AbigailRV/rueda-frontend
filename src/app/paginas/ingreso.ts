@@ -1,11 +1,11 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { environment } from '../../environments/environment';
 import { SesionService } from '../servicios/sesion.service';
 import { mensajeDe } from '../servicios/tienda.service';
 
-@Component({ selector: 'app-ingreso', imports: [FormsModule], templateUrl: './ingreso.html', styleUrl: './ingreso.css' })
+@Component({ selector: 'app-ingreso', imports: [FormsModule, RouterLink], templateUrl: './ingreso.html', styleUrl: './ingreso.css' })
 export class Ingreso {
   private sesion = inject(SesionService);
   private router = inject(Router);
