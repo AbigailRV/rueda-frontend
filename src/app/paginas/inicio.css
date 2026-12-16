@@ -1,5 +1,6 @@
 :host { --borde-pagina: max(24px, calc((100vw - clamp(1160px, 78vw, 1680px)) / 2)); display: block; background: #fff; overflow-x: clip; }
-.portada { display: grid; box-sizing: border-box; min-height: calc(100svh - 72px); background: var(--sol); border-bottom: 9px solid var(--tinta); overflow: clip; }
+.portada { display: grid; grid-template-rows: 1fr clamp(60px, 22svh, 260px); min-height: calc(100svh - 72px); background: var(--sol); overflow: clip; }
+.portada::after { content: ''; background: repeating-linear-gradient(90deg, #c9d2e6 0 56px, transparent 56px 112px) center / 112px 4px repeat-x var(--tinta); }
 header, .frente, section { padding-inline: var(--borde-pagina); }
 header { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 32px; height: 72px; background: var(--sol); }
 .logo { display: flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 800; }
@@ -9,8 +10,8 @@ nav button:hover { text-decoration: underline; }
 .entrar { display: grid; place-items: center; min-height: 44px; padding: 0 20px; border: 2px solid var(--tinta); border-radius: 8px; color: var(--tinta); text-decoration: none; }
 .entrar:hover { background: var(--tinta); color: #fff; }
 .frente { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 40px; align-items: end; padding-top: 24px; }
-.texto { position: relative; z-index: 2; display: grid; gap: 20px; justify-items: start; align-self: center; padding-bottom: 72px; }
-h1 { font-size: clamp(34px, min(4.1vw, 8.2svh), 84px); line-height: 1.06; letter-spacing: -0.025em; text-wrap: balance; }
+.texto { position: relative; z-index: 2; display: grid; gap: 20px; justify-items: start; align-self: center; padding-bottom: 24px; }
+h1 { font-size: clamp(34px, min(3.75vw, 7.8svh), 80px); line-height: 1.06; letter-spacing: -0.025em; text-wrap: balance; }
 .texto p { max-width: 42ch; font-size: clamp(18px, 1.3vw, 27px); line-height: 1.5; }
 .texto .chico { margin-top: -8px; font-size: clamp(15px, 1vw, 19px); }
 .boton.grande { min-height: 54px; padding: 0 26px; font-size: 17px; font-weight: 700; }
@@ -39,6 +40,7 @@ h3 { margin: 0; font-size: 22px; font-weight: 800; line-height: 1.25; }
 article p { max-width: 50ch; margin-top: 10px; font-size: 17px; line-height: 1.6; color: var(--suave); }
 .muestra { padding: 0; list-style: none; }
 .muestra li { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 50px; font-variant-numeric: tabular-nums; }
+li .debe { color: var(--tinta); font-weight: 800; }
 .muestra li + li { border-top: 1px dashed #b9c1d3; }
 .tramite { display: grid; gap: 0; padding: 0; list-style: none; }
 .tramite li { position: relative; padding: 0 0 20px 38px; color: var(--suave); }
@@ -84,6 +86,7 @@ td svg { display: block; margin: auto; }
   .frente { grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto; gap: 28px; padding-top: 12px; }
   h1 { font-size: clamp(34px, 7.4vw, 64px); }
   .texto { padding-bottom: 0; }
+  .portada { grid-template-rows: 1fr clamp(44px, 12svh, 160px); }
   .escena { width: 100%; max-width: 680px; justify-self: center; padding-top: 84px; }
   .escena app-moto { width: 82%; }
   .rotulo { padding: 8px 12px 8px 28px; font-size: 16px; }
@@ -103,6 +106,8 @@ td svg { display: block; margin: auto; }
   tbody th { font-size: 15px; }
 }
 @media (max-width: 520px) and (max-height: 720px) {
+  .portada { grid-template-rows: 1fr 14px; }
+  .portada::after { background: var(--tinta); }
   .texto { gap: 14px; }
   .escena { padding-top: 74px; }
   .escena app-moto { width: 64%; }
