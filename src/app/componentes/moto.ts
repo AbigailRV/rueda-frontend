@@ -9,7 +9,7 @@ export const tonoMoto = (nombre: string) => TONOS[nombre.toLowerCase()] ?? '#d43
     <svg viewBox="20 12 440 248" aria-hidden="true">
       <path d="M304 74L370 214" stroke="#5b6786" stroke-width="13" stroke-linecap="round" />
       @for (x of [112, 370]; track x) {
-        <g class="llanta">
+        <g>
           <circle [attr.cx]="x" cy="214" r="46" fill="currentColor" /><circle [attr.cx]="x" cy="214" r="30" fill="#e8ecf5" />
           <path [attr.d]="'M' + x + ' 186V242M' + (x - 24) + ' 200L' + (x + 24) + ' 228M' + (x + 24) + ' 200L' + (x - 24) + ' 228'" stroke="#5b6786" stroke-width="6" />
           <circle [attr.cx]="x" cy="214" r="10" fill="currentColor" />
@@ -28,9 +28,6 @@ export const tonoMoto = (nombre: string) => TONOS[nombre.toLowerCase()] ?? '#d43
   styles: `
     :host { display: block; color: var(--moto, #14213d); }
     svg { display: block; width: 100%; height: auto; overflow: visible; }
-    .llanta { transform-box: fill-box; transform-origin: center; }
-    :host(.llega) .llanta { animation: girar 1.3s cubic-bezier(0.2, 0.7, 0.3, 1); }
-    @keyframes girar { from { rotate: -900deg; } }
   `,
 })
 export class Moto {

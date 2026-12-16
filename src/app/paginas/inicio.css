@@ -17,14 +17,14 @@ h1 { font-size: clamp(34px, min(3.75vw, 7.8svh), 80px); line-height: 1.06; lette
 .boton.grande { min-height: 54px; padding: 0 26px; font-size: 17px; font-weight: 700; }
 .boton.grande { transition: background 0.15s, box-shadow 0.15s, translate 0.15s; }
 .boton.grande:hover:not(:disabled) { background: #070d1c; border-color: #070d1c; translate: 0 -2px; box-shadow: 0 10px 22px -6px rgb(7 13 28 / 0.45); }
-.escena { position: relative; padding-top: 96px; }
-.escena app-moto { width: 94%; margin-bottom: -1px; }
+.escena { position: relative; aspect-ratio: 1.23; width: 100%; isolation: isolate; }
+.escena img { position: absolute; display: block; width: 94%; height: auto; left: 3%; bottom: -21.5%; }
 .rotulo { position: absolute; z-index: 1; display: grid; padding: 10px 18px 11px 34px; border-radius: 4px; background: #fff; font-size: clamp(16px, 1.3vw, 28px); font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; clip-path: polygon(16px 0, 100% 0, 100% 100%, 16px 100%, 0 72%, 0 28%); }
 .rotulo::before { content: ''; position: absolute; left: 13px; top: calc(50% - 5px); width: 10px; height: 10px; border-radius: 50%; background: var(--sol); }
 .rotulo small { font-size: max(13px, 0.74em); font-weight: 600; color: var(--suave); }
-.serie { top: 26px; left: 3%; rotate: -4deg; }
-.debe.rotulo { top: 0; right: 4%; rotate: 3deg; color: var(--tinta); }
-.placa { top: 43%; right: 0; rotate: -2deg; }
+.serie { top: 8%; left: 0; rotate: -4deg; }
+.debe.rotulo { top: 0; right: 1%; rotate: 3deg; color: var(--tinta); }
+.placa { top: 28%; right: 44%; rotate: -2deg; }
 
 section { padding-block: 96px; scroll-margin-top: 20px; }
 section:nth-of-type(even) { background: #f3f5f9; }
@@ -86,7 +86,16 @@ section.cierre { background: var(--sol); }
 .cierre h2 { text-align: left; }
 .cierre > div:first-child { padding-bottom: 64px; }
 .cierre p { margin: 10px 0 24px; font-size: 18px; }
-.fila-motos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.pista { width: 100%; pointer-events: none; }
+.avance { width: 32%; margin-left: -9%; }
+.avance { position: relative; }
+.avance::before { content: ""; position: absolute; inset: 96% 12% -3%; background: radial-gradient(ellipse, #14213d55, transparent 70%); }
+.giro { aspect-ratio: 1; position: relative; }
+.giro img { position: absolute; width: 177%; height: 159%; left: -38.5%; top: -29.5%; max-width: none; }
+.en-marcha .avance { animation: avanzar 1.65s cubic-bezier(.25,.55,.35,1) both; }
+.en-marcha .giro { animation: rodar 1.65s cubic-bezier(.25,.55,.35,1) both; }
+@keyframes avanzar { from { transform: translateX(0); } to { transform: translateX(236%); } }
+@keyframes rodar { from { transform: rotate(0); } to { transform: rotate(270.44deg); } }
 
 .escena .llega { animation: llegar 1.3s cubic-bezier(0.2, 0.7, 0.3, 1); }
 .rotulo { animation: caer 0.35s 1.15s ease-out backwards; transform-origin: 12px 50%; }
@@ -102,8 +111,7 @@ section.cierre { background: var(--sol); }
   h1 { font-size: clamp(34px, 7.4vw, 64px); }
   .texto { padding-bottom: 0; }
   .portada { grid-template-rows: 1fr clamp(44px, 12svh, 160px); }
-  .escena { width: 100%; max-width: 680px; justify-self: center; padding-top: 84px; }
-  .escena app-moto { width: 82%; }
+  .escena { width: 100%; max-width: 570px; justify-self: center; }
   .rotulo { padding: 8px 12px 8px 28px; font-size: 16px; }
   .rotulo small { font-size: 13px; }
   .rotulo::before { left: 11px; }
@@ -128,7 +136,23 @@ section.cierre { background: var(--sol); }
   .portada { grid-template-rows: 1fr 14px; }
   .portada::after { background: var(--tinta); }
   .texto { gap: 14px; }
-  .escena { padding-top: 74px; }
-  .escena app-moto { width: 64%; }
+  .escena { max-width: 350px; }
   .serie { top: 6px; }
+}
+
+@media (max-width: 860px) {
+  .avance { margin-left: 34%; }
+  .en-marcha .avance { animation-name: avanzar-movil; }
+  .en-marcha .giro { animation-name: rodar-movil; }
+  @keyframes avanzar-movil { from { transform: translateX(0); } to { transform: translateX(100%); } }
+  @keyframes rodar-movil { from { transform: rotate(0); } to { transform: rotate(114.59deg); } }
+}
+@media (max-width: 490px) {
+  .rotulo { padding: 6px 10px 6px 23px; font-size: clamp(12px, 3.6vw, 16px); }
+  .rotulo small { font-size: 11px; }
+  .rotulo::before { width: 7px; height: 7px; top: calc(50% - 3.5px); }
+  .placa { top: 26%; right: 42%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .escena .llega, .rotulo, .en-marcha .avance, .en-marcha .giro { animation: none; }
 }

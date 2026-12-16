@@ -1,14 +1,33 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, ElementRef, inject, signal, ViewChild, AfterViewInit, OnDestroy } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { environment } from '../../environments/environment';
-import { Moto } from '../componentes/moto';
 import { Pie } from '../componentes/pie';
 import { SesionService } from '../servicios/sesion.service';
 import { mensajeDe } from '../servicios/tienda.service';
 
-@Component({ selector: 'app-inicio', imports: [NgTemplateOutlet, RouterLink, Moto, Pie], templateUrl: './inicio.html', styleUrl: './inicio.css' })
-export class Inicio {
+@Component({ selector: 'app-inicio', imports: [NgTemplateOutlet, RouterLink, Pie], templateUrl: './inicio.html', styleUrl: './inicio.css' })
+export class Inicio implements AfterViewInit, OnDestroy {
+  @ViewChild('pista') private pista!: ElementRef<HTMLElement>;
+  protected rodando = signal(false);
+  private observador?: IntersectionObserver;
+
+  ngAfterViewInit() {
+    if (typeof IntersectionObserver === 'undefined') {
+      this.rodando.set(true);
+      return;
+    }
+    this.observador = new IntersectionObserver(([entrada]) => {
+      if (entrada.intersectionRatio >= 0.55) this.rodando.set(true);
+      else if (!entrada.isIntersecting) this.rodando.set(false);
+    }, { threshold: [0, 0.55] });
+    this.observador.observe(this.pista.nativeElement);
+  }
+
+  ngOnDestroy() {
+    this.observador?.disconnect();
+  }
+
   protected sesion = inject(SesionService);
   private router = inject(Router);
   protected cargando = signal(false);
@@ -23,7 +42,6 @@ export class Inicio {
   ];
   protected vista = signal(0);
   protected toque = 0;
-  protected colores = ['#2f55d4', '#d43d3d', '#17845a'];
 
   protected permisos = [
     { tarea: 'Buscar productos y ver el stock', vendedor: true },
