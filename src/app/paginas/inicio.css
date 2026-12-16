@@ -15,6 +15,8 @@ h1 { font-size: clamp(34px, min(3.75vw, 7.8svh), 80px); line-height: 1.06; lette
 .texto p { max-width: 42ch; font-size: clamp(18px, 1.3vw, 27px); line-height: 1.5; }
 .texto .chico { margin-top: -8px; font-size: clamp(15px, 1vw, 19px); }
 .boton.grande { min-height: 54px; padding: 0 26px; font-size: 17px; font-weight: 700; }
+.boton.grande { transition: background 0.15s, box-shadow 0.15s, translate 0.15s; }
+.boton.grande:hover:not(:disabled) { background: #070d1c; border-color: #070d1c; translate: 0 -2px; box-shadow: 0 10px 22px -6px rgb(7 13 28 / 0.45); }
 .escena { position: relative; padding-top: 96px; }
 .escena app-moto { width: 94%; margin-bottom: -1px; }
 .rotulo { position: absolute; z-index: 1; display: grid; padding: 10px 18px 11px 34px; border-radius: 4px; background: #fff; font-size: clamp(16px, 1.3vw, 28px); font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; clip-path: polygon(16px 0, 100% 0, 100% 100%, 16px 100%, 0 72%, 0 28%); }
