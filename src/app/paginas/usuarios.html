@@ -1,0 +1,44 @@
+<div class="pagina">
+<div class="cabecera"><h1>Usuarios</h1><button type="button" class="boton" (click)="abrir()"><app-icono nombre="mas" />Nuevo usuario</button></div>
+@if (error()) { <p class="aviso" role="alert">{{ error() }}</p> }
+<section class="caja">
+  <p class="suave">Solo las personas de esta lista pueden entrar al sistema.</p>
+  <div class="tabla fichas">
+    <table>
+      <thead><tr><th scope="col">Nombre</th><th scope="col">Correo</th><th scope="col">Rol</th><th scope="col">Estado</th><th scope="col">Acción</th></tr></thead>
+      <tbody>
+        @for (u of usuarios(); track u.id) {
+          <tr>
+            <td class="titulo"><strong>{{ u.nombre }}</strong>@if (u.propio) {<span class="suave">&ngsp;(tú)</span>}</td>
+            <td data-titulo="Correo">{{ u.correo }}</td>
+            <td data-titulo="Rol">{{ u.rol === 'ADMIN' ? 'Administrador' : 'Vendedor' }}</td>
+            <td data-titulo="Estado"><span class="etiqueta" [class.bien]="u.activo">{{ u.activo ? 'Activo' : 'Desactivado' }}</span></td>
+            <td><button type="button" class="boton claro" [attr.aria-label]="'Editar a ' + u.nombre" (click)="abrir(u)">Editar</button></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  @if (!usuarios() && !error()) { <p class="vacio">Cargando…</p> }
+</section>
+</div>
+
+<dialog #ventana aria-labelledby="titulo-usuario">
+  <form (ngSubmit)="guardar()" autocomplete="off">
+    <h2 id="titulo-usuario">{{ editando() ? 'Editar usuario' : 'Nuevo usuario' }}</h2>
+    <label class="campo">Nombre<input name="nombre" required [(ngModel)]="form.nombre" /></label>
+    @if (editando(); as u) { <p class="suave">{{ u.correo }}</p> }
+    @else { <label class="campo">Correo<input type="email" name="correo" required [(ngModel)]="form.correo" /></label> }
+    <label class="campo">{{ editando() ? 'Nueva contraseña, opcional' : 'Contraseña' }}
+      <input type="password" name="clave" autocomplete="new-password" aria-describedby="ayuda-clave" [required]="!editando()" [(ngModel)]="form.clave" />
+    </label>
+    <p id="ayuda-clave" class="suave">{{ editando() ? 'Déjala vacía para conservar la actual.' : 'Mínimo 8 caracteres.' }}</p>
+    @if (editando()?.propio) { <p class="suave">No puedes cambiar tu propio rol ni desactivarte.</p> }
+    @else {
+      <label class="campo">Rol<select name="rol" [(ngModel)]="form.rol"><option value="VENDEDOR">Vendedor</option><option value="ADMIN">Administrador</option></select></label>
+      @if (editando()) { <label class="marca"><input type="checkbox" name="activo" [(ngModel)]="form.activo" />Puede entrar al sistema</label> }
+    }
+    @if (errorForm()) { <p class="aviso" role="alert">{{ errorForm() }}</p> }
+    <div class="acciones"><button type="button" class="boton claro" (click)="cerrar()">Cancelar</button><button class="boton">Guardar usuario</button></div>
+  </form>
+</dialog>

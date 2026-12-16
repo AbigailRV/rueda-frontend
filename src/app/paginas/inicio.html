@@ -1,0 +1,95 @@
+<header>
+  <span class="logo">
+    <svg aria-hidden="true" width="30" height="30" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="14" r="11" stroke-width="3" /><path d="M15.5 7.5l-5 7.5h7l-5 6" stroke-width="2.4" /></svg>Rueda
+  </span>
+  <nav aria-label="Principal">
+    <button type="button" (click)="ir('como')">Cómo funciona</button>
+    <button type="button" (click)="ir('ayuda')">Qué resuelve</button>
+    <button type="button" (click)="ir('preguntas')">Preguntas</button>
+  </nav>
+  <a class="entrar" [routerLink]="sesion.sesion() ? sesion.inicio() : '/ingreso'">{{ sesion.sesion() ? 'Ir al sistema' : 'Ingresar' }}</a>
+</header>
+<div class="portada">
+  <div class="frente">
+    <div class="texto">
+      <h1>Qué motos tienes, cuáles vendiste y quién te debe</h1>
+      <p>Rueda lleva el inventario, las ventas y las placas de tu tienda de motos eléctricas, sin hojas de Excel.</p>
+      <button type="button" class="boton grande" [disabled]="cargando()" (click)="probar()">{{ cargando() ? 'Entrando…' : 'Probar como vendedor' }}</button>
+      @if (demora()) { <p class="chico" role="status">El servidor se está encendiendo. Puede tardar cerca de un minuto.</p> }
+      @else { <p class="chico">No necesitas crear una cuenta.</p> }
+      @if (error()) { <p class="aviso" role="alert">{{ error() }}</p> }
+    </div>
+    <div class="escena" role="img" aria-label="Moto eléctrica con tres etiquetas: su número de serie, lo que falta cobrar y el estado de su placa">
+      <span class="rotulo serie"><small>Serie</small>SU1000-0007</span>
+      <span class="rotulo debe"><small>Falta cobrar</small>S/ 320.00</span>
+      <span class="rotulo placa"><small>Placa</small>En trámite</span>
+      <app-moto class="llega" />
+    </div>
+  </div>
+</div>
+
+<main>
+  <section id="como">
+    <h2>Así se trabaja con Rueda</h2>
+    <div class="pestanas" role="group" aria-label="Pantallas del sistema">
+      @for (p of pantallas; track p.id) { <button type="button" [attr.aria-pressed]="$index === vista()" (click)="vista.set($index)">{{ p.titulo }}</button> }
+    </div>
+    <p class="leyenda" aria-live="polite">{{ pantallas[vista()].texto }}</p>
+    <div class="carrusel" (touchstart)="toque = $event.touches[0].clientX" (touchend)="deslizar($event.changedTouches[0].clientX)">
+      <button type="button" class="flecha" aria-label="Pantalla anterior" (click)="mover(-1)"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7" /></svg></button>
+      <div class="pantalla">
+        @for (p of pantallas; track p.id) {
+          <picture [hidden]="$index !== vista()">
+            <source media="(max-width: 700px)" [srcset]="'pantallas/' + p.id + '-movil.webp'" width="780" height="1120" />
+            <img [src]="'pantallas/' + p.id + '.webp'" width="1920" height="1140" [alt]="'Pantalla de ' + p.titulo + ' en Rueda'" />
+          </picture>
+        }
+      </div>
+      <button type="button" class="flecha" aria-label="Pantalla siguiente" (click)="mover(1)"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7" /></svg></button>
+    </div>
+  </section>
+
+  <section id="ayuda" class="problemas">
+    <h2>Lo que deja de pasar en tu tienda</h2>
+    <article>
+      <div><h3>Vender una moto que ya no estaba</h3><p>Cada moto y batería tiene su número de serie. Si dos vendedores eligen la misma al mismo tiempo, solo entra una venta.</p></div>
+      <ul class="muestra"><li><span>SU1000-0008</span><span class="etiqueta bien">Disponible</span></li><li><span>SU1000-0007</span><span class="etiqueta">Vendida</span></li><li><span>SU1000-0006</span><span class="etiqueta">Vendida</span></li></ul>
+    </article>
+    <article>
+      <div><h3>Olvidar quién te debe</h3><p>El cliente puede pagar en partes, con efectivo, Yape, Plin, tarjeta o transferencia. El saldo se calcula solo.</p></div>
+      <ul class="muestra"><li><span>Cliente Demo Cuatro</span><b class="debe">S/ 1,700.00</b></li><li><span>Cliente Demo Uno</span><b class="debe">S/ 320.00</b></li><li><span>Empresa Demo SAC</span><span class="etiqueta bien">Pagada</span></li></ul>
+    </article>
+    <article>
+      <div><h3>No saber en qué va una placa</h3><p>Cada moto vendida abre su trámite. Cuando el cliente pregunta, la respuesta está en la pantalla.</p></div>
+      <ol class="tramite"><li class="hecho">Pendiente</li><li class="hecho actual">En trámite</li><li>Lista</li><li>Entregada</li></ol>
+    </article>
+  </section>
+
+  <section id="equipo">
+    <h2>Cada persona con su cuenta</h2>
+    <p class="bajada">El administrador crea las cuentas y decide qué puede hacer cada quien.</p>
+    <table>
+      <thead><tr><th scope="col">Tarea</th><th scope="col">Vendedor</th><th scope="col">Administrador</th></tr></thead>
+      <tbody>@for (p of permisos; track p.tarea) { <tr><th scope="row">{{ p.tarea }}</th><td [class.no]="!p.vendedor">@if (p.vendedor) { <ng-container [ngTemplateOutlet]="si" /> } @else { No }</td><td><ng-container [ngTemplateOutlet]="si" /></td></tr> }</tbody>
+    </table>
+  </section>
+
+  <section id="preguntas">
+    <h2>Preguntas frecuentes</h2>
+    <div class="lista">
+      <details><summary>¿Cómo consigo una cuenta?</summary><p>Te la crea el administrador de tu tienda. No hay registro público porque el sistema guarda datos de clientes.</p></details>
+      <details><summary>¿Funciona en el celular?</summary><p>Sí. Se abre en el navegador del celular o de la computadora, sin instalar nada.</p></details>
+      <details><summary>¿Qué pasa si registro mal una venta?</summary><p>El administrador la anula mientras la placa siga pendiente. La moto vuelve al stock y la venta queda en el historial.</p></details>
+      <details><summary>¿Emite boletas o facturas electrónicas?</summary><p>Todavía no. Registra la venta y los pagos, pero el comprobante se emite aparte.</p></details>
+      <details><summary>¿Los datos de esta página son reales?</summary><p>No. La tienda, los clientes y las ventas son de ejemplo, para que puedas probar sin cuidado.</p></details>
+    </div>
+  </section>
+
+  <section class="cierre">
+    <div><h2>Ahora míralo por dentro</h2><p>Entra como vendedor y registra una venta completa.</p>
+      <button type="button" class="boton grande" [disabled]="cargando()" (click)="probar()">{{ cargando() ? 'Entrando…' : 'Probar como vendedor' }}</button></div>
+    <div class="fila-motos" aria-hidden="true">@for (c of colores; track c) { <app-moto [color]="c" /> }</div>
+  </section>
+</main>
+<ng-template #si><svg role="img" aria-label="Sí" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#14213d" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="11" fill="#ffd23f" stroke="none" /><path d="M6.5 11.5l3 3 6-7" stroke-width="2.4" /></svg></ng-template>
+<app-pie />

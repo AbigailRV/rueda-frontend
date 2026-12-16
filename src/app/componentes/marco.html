@@ -16,8 +16,9 @@
     }
   </nav>
   <div class="usuario">
-    {{ sesion.sesion()?.nombre }}
-    <button type="button" (click)="sesion.salir()">Salir</button>
+    <button type="button" class="tema" (click)="tema.cambiar()"><app-icono [nombre]="tema.oscuro() ? 'sol' : 'luna'" />{{ tema.oscuro() ? 'Modo claro' : 'Modo oscuro' }}</button>
+    <p>{{ sesion.sesion()?.nombre }}<small>{{ sesion.esAdmin() ? 'Administrador' : 'Vendedor' }}</small></p>
+    <button type="button" class="salir" (click)="sesion.salir()">Salir</button>
   </div>
 </div>
 <main>
