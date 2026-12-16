@@ -2,7 +2,7 @@ import {
   Categoria, Cliente, EstadoPlaca, EstadoVenta, MetodoPago, Pago, Producto, Proveedor, Rol, Unidad,
 } from '../modelos/modelos';
 
-export interface UsuarioDemo { correo: string; clave: string; nombre: string; rol: Rol }
+export interface UsuarioDemo { id: number; activo: boolean; correo: string; clave: string; nombre: string; rol: Rol }
 export interface UnidadDemo extends Unidad { productoId: number; ventaId: number | null }
 export interface VentaDemo {
   id: number; fecha: string; clienteId: number; vendedor: string; estado: EstadoVenta; pagos: Pago[];
@@ -56,8 +56,8 @@ export function crearBase(): BaseDemo {
   const base: BaseDemo = {
     categorias, productos, clientes, unidades: [], ventas: [], placas: [], compras: [],
     usuarios: [
-      { correo: 'admin@demo.test', clave: 'demo1234', nombre: 'Usuario administrador', rol: 'ADMIN' },
-      { correo: 'vendedor@demo.test', clave: 'demo1234', nombre: 'Usuario vendedor', rol: 'VENDEDOR' },
+      { id: 1, activo: true, correo: 'admin@demo.test', clave: 'demo1234', nombre: 'Usuario administrador', rol: 'ADMIN' },
+      { id: 2, activo: true, correo: 'vendedor@demo.test', clave: 'demo1234', nombre: 'Usuario vendedor', rol: 'VENDEDOR' },
     ],
     proveedores: [{ id: 1, ruc: '20000000002', nombre: 'Proveedor Demo SAC' }, { id: 2, ruc: '20000000003', nombre: 'Importadora Demo EIRL' }],
   };

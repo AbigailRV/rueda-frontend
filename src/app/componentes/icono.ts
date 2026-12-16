@@ -6,6 +6,7 @@ const TRAZOS = {
   ventas: 'M4 4h2l2.5 11h10L21 7H7M9 20h.01M17 20h.01',
   compras: 'M3 6h11v10H3zM14 10h4l3 3v3h-7M7 19h.01M17 19h.01',
   clientes: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6',
+  usuarios: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 20c0-4 3-6 7-6s7 2 7 6M18 8v6M15 11h6',
   placas: 'M3 7h18v10H3zM7 12h4M14 12h3',
   buscar: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4',
   mas: 'M12 5v14M5 12h14',

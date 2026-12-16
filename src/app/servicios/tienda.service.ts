@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { environment } from '../../environments/environment';
 import {
   Categoria, Cliente, ClienteNuevo, Compra, CompraNueva, EstadoPlaca, PagoNuevo, Panel, Placa,
-  Producto, ProductoNuevo, Proveedor, Unidad, Venta, VentaNueva, VentaResumen,
+  Producto, ProductoNuevo, Proveedor, Unidad, Usuario, UsuarioCambio, UsuarioNuevo, Venta, VentaNueva, VentaResumen,
 } from '../modelos/modelos';
 
 export function mensajeDe(error: unknown): string {
@@ -39,6 +39,10 @@ export class TiendaService {
   registrarVenta(v: VentaNueva) { return this.http.post<Venta>(`${this.url}/ventas`, v); }
   agregarPago(id: number, p: PagoNuevo) { return this.http.post<Venta>(`${this.url}/ventas/${id}/pagos`, p); }
   anularVenta(id: number) { return this.http.post<Venta>(`${this.url}/ventas/${id}/anular`, {}); }
+
+  usuarios() { return this.http.get<Usuario[]>(`${this.url}/usuarios`); }
+  crearUsuario(u: UsuarioNuevo) { return this.http.post<Usuario>(`${this.url}/usuarios`, u); }
+  editarUsuario(id: number, u: UsuarioCambio) { return this.http.put<Usuario>(`${this.url}/usuarios/${id}`, u); }
 
   placas() { return this.http.get<Placa[]>(`${this.url}/placas`); }
   cambiarPlaca(id: number, estado: EstadoPlaca, numero: string | null) {

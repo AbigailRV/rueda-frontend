@@ -10,6 +10,29 @@ export interface Sesion {
   rol: Rol;
 }
 
+export interface Usuario {
+  id: number;
+  nombre: string;
+  correo: string;
+  rol: Rol;
+  activo: boolean;
+  propio: boolean;
+}
+
+export interface UsuarioNuevo {
+  nombre: string;
+  correo: string;
+  clave: string;
+  rol: Rol;
+}
+
+export interface UsuarioCambio {
+  nombre: string;
+  rol: Rol;
+  activo: boolean;
+  clave: string | null;
+}
+
 export interface Categoria {
   id: number;
   nombre: string;

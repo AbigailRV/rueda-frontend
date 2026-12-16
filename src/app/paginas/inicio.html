@@ -1,0 +1,49 @@
+<header>
+  <span class="logo">Rueda</span>
+  <a class="entrar" [routerLink]="sesion.sesion() ? sesion.inicio() : '/ingreso'">{{ sesion.sesion() ? 'Ir al sistema' : 'Ingresar' }}</a>
+</header>
+<main>
+  <section class="portada">
+    <div class="texto">
+      <h1>Cada moto, desde que llega hasta que sale con placa</h1>
+      <p>Rueda es el sistema de inventario y ventas para tiendas de motos eléctricas. Reemplaza el Excel y muestra el stock, los saldos y los trámites al día.</p>
+      <div class="acciones">
+        <button type="button" class="boton" [disabled]="cargando()" (click)="probar()">{{ cargando() ? 'Entrando…' : 'Probar como vendedor' }}</button>
+        <a class="boton borde" href="https://github.com/AbigailRV/rueda-backend" target="_blank" rel="noopener">Ver código</a>
+      </div>
+      @if (demora()) { <p role="status">El servidor se está encendiendo. Puede tardar cerca de un minuto.</p> }
+      @if (error()) { <p class="aviso" role="alert">{{ error() }}</p> }
+    </div>
+    <img src="panel.webp" width="1600" height="1000" alt="Panel de Rueda con las ventas de la semana, los saldos por cobrar y el stock bajo" />
+  </section>
+
+  <section class="recorrido">
+    <h2>El recorrido de una moto</h2>
+    <div class="pasos" role="group" aria-label="Pasos">
+      @for (p of pasos; track p.titulo) {
+        <button type="button" [class.hecho]="$index <= paso()" [attr.aria-pressed]="$index === paso()" (click)="paso.set($index)"><span class="punto"></span>{{ p.titulo }}</button>
+      }
+    </div>
+    <div class="detalle" aria-live="polite">
+      <div class="unidad">
+        <strong>Scooter Urbano 1000 W</strong>
+        <span>Serie SU1000-0008</span>
+        <span class="estado">{{ actual().estado }}</span>
+      </div>
+      <p>{{ actual().texto }}</p>
+    </div>
+  </section>
+
+  <section class="roles">
+    <h2>Cada persona ve lo que necesita</h2>
+    <div class="dos">
+      <div><h3>Vendedor</h3><p>Busca productos, registra ventas y pagos, atiende clientes y hace avanzar las placas.</p></div>
+      <div><h3>Administrador</h3><p>Además ve el panel, registra compras, edita productos, anula ventas y crea las cuentas de su equipo.</p></div>
+    </div>
+    <p class="nota">No hay registro público. Es un sistema interno con datos de clientes, por eso cada cuenta la crea el administrador.</p>
+  </section>
+</main>
+<footer>
+  <p>Proyecto de Abigail Raymundo con Angular, Spring Boot y PostgreSQL. La tienda y sus datos son inventados.</p>
+  <p><a href="https://github.com/AbigailRV/rueda-backend" target="_blank" rel="noopener">Código del servidor</a> <a href="https://github.com/AbigailRV/rueda-frontend" target="_blank" rel="noopener">Código de las pantallas</a></p>
+</footer>

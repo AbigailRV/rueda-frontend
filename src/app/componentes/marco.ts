@@ -22,6 +22,7 @@ export class Marco {
     { ruta: '/compras', texto: 'Compras', icono: 'compras', admin: true },
     { ruta: '/clientes', texto: 'Clientes', icono: 'clientes', admin: false },
     { ruta: '/placas', texto: 'Placas', icono: 'placas', admin: false },
+    { ruta: '/usuarios', texto: 'Usuarios', icono: 'usuarios', admin: true },
   ] as const;
   protected opciones = computed(() => this.todas.filter((o) => !o.admin || this.sesion.esAdmin()));
 }
