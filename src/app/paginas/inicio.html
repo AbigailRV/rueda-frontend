@@ -3,7 +3,7 @@
     <svg aria-hidden="true" width="30" height="30" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="14" r="11" stroke-width="3" /><path d="M15.5 7.5l-5 7.5h7l-5 6" stroke-width="2.4" /></svg>Rueda
   </span>
   <nav aria-label="Principal">
-    <button type="button" (click)="ir('venta')">Cómo funciona</button>
+    <button type="button" (click)="ir('como')">Cómo funciona</button>
     <button type="button" (click)="ir('ayuda')">Qué resuelve</button>
     <button type="button" (click)="ir('preguntas')">Preguntas</button>
   </nav>
@@ -29,44 +29,23 @@
 </div>
 
 <main>
-  <section id="venta">
-    <h2>Haz una venta de prueba</h2>
-    <p class="bajada">Así trabaja un vendedor. Elige la moto, cobra una parte y mira qué cambia.</p>
-    <div class="prueba">
-      <div class="formulario" id="formulario">
-        <fieldset [disabled]="vendida()">
-          <legend>1. ¿Qué moto se lleva?</legend>
-          <div class="motos">
-            @for (u of unidades; track u.serie) {
-              <label class="opcion" [class.elegida]="$index === elegida()"><input type="radio" name="moto" [checked]="$index === elegida()" (change)="elegida.set($index)" />@if (vendida() && $index === elegida()) { <em>Vendida</em> }<app-moto [color]="u.color" /><b>{{ u.nombre }}</b><span>{{ u.serie }}</span></label>
-            }
-          </div>
-        </fieldset>
-        <fieldset [disabled]="vendida()">
-          <legend>2. ¿Cuánto paga hoy?</legend>
-          <div class="montos">
-            @for (p of pagos; track p.texto) {
-              <label class="opcion" [class.elegida]="$index === pago()"><input type="radio" name="pago" [checked]="$index === pago()" (change)="pago.set($index)" /><b>{{ p.texto }}</b><span>S/ {{ p.monto | number: '1.2-2' }}</span></label>
-            }
-          </div>
-        </fieldset>
-        @if (vendida()) { <button type="button" class="boton claro grande" (click)="reiniciar()">Hacer otra venta</button> }
-        @else { <button type="button" class="boton grande" (click)="vendida.set(true)">Registrar venta de S/ {{ precio | number: '1.2-2' }}</button> }
+  <section id="como">
+    <h2>Así se trabaja con Rueda</h2>
+    <div class="pestanas" role="group" aria-label="Pantallas del sistema">
+      @for (p of pantallas; track p.id) { <button type="button" [attr.aria-pressed]="$index === vista()" (click)="vista.set($index)">{{ p.titulo }}</button> }
+    </div>
+    <p class="leyenda" aria-live="polite">{{ pantallas[vista()].texto }}</p>
+    <div class="carrusel" (touchstart)="toque = $event.touches[0].clientX" (touchend)="deslizar($event.changedTouches[0].clientX)">
+      <button type="button" class="flecha" aria-label="Pantalla anterior" (click)="mover(-1)"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7" /></svg></button>
+      <div class="pantalla">
+        @for (p of pantallas; track p.id) {
+          <picture [hidden]="$index !== vista()">
+            <source media="(max-width: 700px)" [srcset]="'pantallas/' + p.id + '-movil.webp'" width="780" height="1120" />
+            <img [src]="'pantallas/' + p.id + '.webp'" width="1920" height="1140" [alt]="'Pantalla de ' + p.titulo + ' en Rueda'" />
+          </picture>
+        }
       </div>
-      <div class="resultado" aria-live="polite">
-        <h3>{{ vendida() ? 'Venta registrada' : 'Antes de vender' }}</h3>
-        <dl>
-          <div><dt>Scooter Urbano en stock</dt><dd><b [class.cambio]="vendida()">{{ vendida() ? 2 : 3 }}</b></dd></div>
-          <div><dt>Moto {{ unidad().serie }}</dt><dd><span class="etiqueta" [class.bien]="!vendida()">{{ vendida() ? 'Vendida' : 'Disponible' }}</span></dd></div>
-          <div><dt>Falta cobrar</dt><dd>@if (!vendida()) { <span class="suave">Sin venta</span> } @else if (saldo() && !cobrada()) { <b class="cambio">S/ {{ saldo() | number: '1.2-2' }}</b> } @else { <span class="etiqueta bien">Pagada</span> }</dd></div>
-          <div><dt>Placa</dt><dd>@if (vendida()) { <span class="etiqueta alerta">Pendiente</span> } @else { <span class="suave">Sin trámite</span> }</dd></div>
-        </dl>
-        @if (!vendida()) { <p>Registra la venta y mira esta lista.</p> }
-        @else if (saldo() && !cobrada()) {
-          <p>Unos días después, el cliente vuelve con el resto.</p>
-          <button type="button" class="boton" (click)="cobrada.set(true)">Cobrar S/ {{ saldo() | number: '1.2-2' }}</button>
-        } @else { <p>La venta quedó pagada. Solo falta tramitar la placa.</p> }
-      </div>
+      <button type="button" class="flecha" aria-label="Pantalla siguiente" (click)="mover(1)"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7" /></svg></button>
     </div>
   </section>
 
@@ -109,7 +88,7 @@
   <section class="cierre">
     <div><h2>Ahora míralo por dentro</h2><p>Entra como vendedor y registra una venta completa.</p>
       <button type="button" class="boton grande" [disabled]="cargando()" (click)="probar()">{{ cargando() ? 'Entrando…' : 'Probar como vendedor' }}</button></div>
-    <div class="fila-motos" aria-hidden="true">@for (u of unidades; track u.serie) { <app-moto [color]="u.color" /> }</div>
+    <div class="fila-motos" aria-hidden="true">@for (c of colores; track c) { <app-moto [color]="c" /> }</div>
   </section>
 </main>
 <ng-template #si><svg role="img" aria-label="Sí" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#14213d" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="11" fill="#ffd23f" stroke="none" /><path d="M6.5 11.5l3 3 6-7" stroke-width="2.4" /></svg></ng-template>

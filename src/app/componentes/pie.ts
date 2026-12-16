@@ -8,7 +8,7 @@ import { Router, RouterLink } from '@angular/router';
     <div class="columnas-pie">
       <div class="marca-pie"><strong>Rueda</strong><p>Inventario, ventas y placas para tiendas de motos eléctricas.</p></div>
       <nav aria-label="Producto"><h2>Producto</h2>
-        <a href="#/" (click)="$event.preventDefault(); ir('venta')">Cómo funciona</a><a href="#/" (click)="$event.preventDefault(); ir('ayuda')">Qué resuelve</a><a href="#/" (click)="$event.preventDefault(); ir('equipo')">Roles del equipo</a></nav>
+        <a href="#/" (click)="$event.preventDefault(); ir('como')">Cómo funciona</a><a href="#/" (click)="$event.preventDefault(); ir('ayuda')">Qué resuelve</a><a href="#/" (click)="$event.preventDefault(); ir('equipo')">Roles del equipo</a></nav>
       <nav aria-label="Soporte"><h2>Soporte</h2>
         <a href="#/" (click)="$event.preventDefault(); ir('preguntas')">Preguntas frecuentes</a><a href="mailto:abigail.raymundo.v@gmail.com?subject=Rueda">Escribir un correo</a></nav>
       <nav aria-label="Cuenta"><h2>Cuenta</h2>
@@ -17,7 +17,7 @@ import { Router, RouterLink } from '@angular/router';
     <div class="base"><p>© 2026 Rueda. Todos los derechos reservados.</p><p>Demostración con datos inventados, creada por Abigail Raymundo en Lima, Perú.</p></div>
   `,
   styles: `
-    :host { display: block; padding: 64px max(24px, calc((100vw - 1160px) / 2)) 28px; background: var(--tinta); color: #c9d2e6; }
+    :host { display: block; padding: 64px max(24px, calc((100vw - clamp(1160px, 78vw, 1680px)) / 2)) 28px; background: var(--tinta); color: #c9d2e6; }
     .columnas-pie { display: grid; grid-template-columns: 1.7fr 1fr 1fr 1fr; gap: 40px; }
     strong { font-size: 26px; font-weight: 800; color: #fff; }
     .marca-pie p { max-width: 28ch; margin-top: 8px; line-height: 1.55; }
