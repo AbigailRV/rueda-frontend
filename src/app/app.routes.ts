@@ -6,6 +6,7 @@ import { conSesion, soloAdmin } from './servicios/sesion.service';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', component: Inicio, title: 'Rueda, inventario y ventas' },
+  { path: 'terminos', title: 'Términos y privacidad | Rueda', loadComponent: () => import('./paginas/terminos').then((m) => m.Terminos) },
   { path: 'ingreso', component: Ingreso, title: 'Ingresar | Rueda' },
   {
     path: '', component: Marco, canActivate: [conSesion],
