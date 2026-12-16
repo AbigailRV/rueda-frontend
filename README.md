@@ -28,7 +28,7 @@ Enciende `rueda-backend` y después corre:
 npm run start:api
 ```
 
-La dirección del servidor está en `src/environments/environment.api.ts`.
+La versión publicada usa la dirección de `src/environments/environment.nube.ts`.
 
 ## Pruebas
 
