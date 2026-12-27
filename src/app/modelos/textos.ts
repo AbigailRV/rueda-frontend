@@ -23,3 +23,9 @@ export const siguientePaso = (e: EstadoPlaca) =>
   PASOS_PLACA[PASOS_PLACA.findIndex((x) => x.valor === e) + 1] ?? null;
 
 export const redondear = (n: number) => Math.round(n * 100) / 100;
+
+export function consultaPendiente(p: import('./modelos').Placa) {
+  const t = p.tramite;
+  if (!t?.titulo) return p.estado === 'PENDIENTE' || p.estado === 'EN_TRAMITE';
+  return !/^(inscrit[oa]|tachad[oa])$/i.test(t.inscripcion.trim());
+}

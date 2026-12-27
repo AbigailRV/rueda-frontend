@@ -200,3 +200,29 @@ describe('administración de prueba', () => {
     expect(await firstValueFrom(api.clientes('00000009'))).toHaveLength(0);
   });
 });
+
+import { consultaPendiente } from './modelos/textos';
+import { vi } from 'vitest';
+it('distingue una nueva consulta de un cambio de costo y filtra pendientes', () => {
+  const t = new TiendaDemo();
+  const p = t.placas().find((p) => p.estado === 'EN_TRAMITE')!;
+  expect(consultaPendiente(p)).toBe(true);
+  const d = { oficina: 'Demo', anio: '2026', titulo: '000123', costo: 0, inscripcion: 'Observado' };
+  vi.useFakeTimers();
+  try {
+    const inicial = t.tramite(p.id, d)!.tramite!.consultado;
+    vi.advanceTimersByTime(60000);
+    expect(t.tramite(p.id, { ...d, costo: 10 })!.tramite!.consultado).toBe(inicial);
+    const nueva = t.tramite(p.id, { ...d, confirmar: true })!;
+    expect(nueva.tramite!.consultado).toBe(new Date().toISOString());
+    expect(consultaPendiente(nueva)).toBe(true);
+    expect(
+      consultaPendiente(t.tramite(p.id, { ...d, inscripcion: 'Inscrito', confirmar: true })!),
+    ).toBe(false);
+    expect(
+      t.tramite(p.id, { ...d, titulo: '000124', inscripcion: '' })!.tramite!.consultado,
+    ).toBeUndefined();
+  } finally {
+    vi.useRealTimers();
+  }
+});

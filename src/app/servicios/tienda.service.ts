@@ -32,7 +32,9 @@ export class TiendaService {
 
   editarCliente(id:number,c:ClienteNuevo){return this.http.put<Cliente>(this.url+'/clientes/'+id,c)}
   eliminar(tipo:'productos'|'clientes',id:number){return this.http.delete(this.url+'/'+tipo+'/'+id)}
-  gestionarPlaca(id:number,datos:Tramite){return this.http.put<Placa>(this.url+'/placas/'+id+'/tramite',datos)}
+  gestionarPlaca(id:number,datos:Tramite,confirmar=false){
+    return this.http.put<Placa>(this.url+'/placas/'+id+'/tramite',{...datos,confirmar});
+  }
 
   proveedores() { return this.http.get<Proveedor[]>(`${this.url}/proveedores`); }
   compras() { return this.http.get<Compra[]>(`${this.url}/compras`); }

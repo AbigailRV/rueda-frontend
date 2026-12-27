@@ -249,7 +249,7 @@ export class TiendaDemo {
     return this.placas().find((x) => x.id === id)!;
   }
 
-  tramite(id:number,datos:Tramite){
+  tramite(id:number,datos:Tramite & { confirmar?: boolean }){
     const p=this.db.placas.find(p=>p.id===id);
     exigir(p,'Placa no encontrada.');
     const venta=this.placas().find(x=>x.id===id)!;
@@ -260,7 +260,7 @@ export class TiendaDemo {
     const anterior = p!.tramite;
     const mismo = anterior && anterior.oficina === oficina && anterior.anio === anio &&
       anterior.titulo === titulo && anterior.inscripcion === inscripcion;
-    const consultado = !inscripcion ? undefined : mismo ? anterior.consultado : new Date().toISOString();
+    const consultado = !inscripcion ? undefined : mismo && !datos.confirmar ? anterior.consultado : new Date().toISOString();
     p!.tramite = { costo, oficina, anio, titulo, inscripcion, consultado };
     return this.placas().find(x=>x.id===id);
   }
