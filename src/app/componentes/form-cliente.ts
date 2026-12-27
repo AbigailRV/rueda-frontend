@@ -126,7 +126,9 @@ export class FormCliente {
         this.estado.set(
           seguro
             ? 'Revisa los datos antes de guardar.'
-            : 'Verifica el nombre y el DNI. La lectura requiere confirmación manual.',
+            : !nombre
+              ? 'No se leyó el nombre completo. Prueba otra foto de frente y sin reflejos o escríbelo manualmente.'
+              : 'Revisa los datos antes de guardar. La lectura requiere confirmación manual.',
         );
     } catch {
       this.estado.set('No se pudo leer. Usa una foto frontal nítida o completa los campos.');

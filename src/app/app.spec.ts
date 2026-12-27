@@ -227,7 +227,7 @@ it('distingue una nueva consulta de un cambio de costo y filtra pendientes', () 
   }
 });
 
-import { validarDni, fichaFoto } from './servicios/lectura';
+import { validarDni, fichaFoto, zonaNombres } from './servicios/lectura';
 
 describe('fotos de la demo', () => {
   const dni = 'DNI 00000009\nPrimer apellido: PRUEBA\nSegundo apellido: DEMO\nPrenombres: ANA';
@@ -282,4 +282,46 @@ it('registra un DNI ficticio una vez sin guardar la foto y permite desactivar el
   f.componentInstance.autoDni.set(false);
   await f.componentInstance.leer(evento);
   expect(crearCliente).toHaveBeenCalledTimes(1);
+});
+
+describe('DNI con etiquetas y fechas en columnas separadas', () => {
+  const id = 'I<PER00000009<0<<<<<<<<<<<<<<';
+  const nombres = 'Primer Apellido\nPRUEBA\nSegundo Apellido\nEJEMPLO\nPre Nombres\nANA LUCIA';
+  it('no rellena el nombre con un apellido truncado', () => {
+    const fragmento = 'Primer Apellido\nPRU\nFecha Emisión\n' + id;
+    expect(validarDni(fragmento, fragmento, 95)).toEqual({
+      nombre: '',
+      numero: '00000009',
+      seguro: false,
+    });
+  });
+  it('conserva el segundo apellido y ambos nombres al leer el número de la banda inferior', () => {
+    const a = nombres + '\n' + id;
+    expect(validarDni(a, a.replaceAll('\n', '\n\n'), 91)).toEqual({
+      numero: '00000009',
+      nombre: 'ANA LUCIA PRUEBA EJEMPLO',
+      seguro: true,
+    });
+    expect(validarDni(a, a.replace('00000009', '00000008'), 98).numero).toBe('');
+    expect(validarDni('Primer Apellido\nPRU\n' + id, a, 90)).toEqual({
+      numero: '00000009',
+      nombre: 'ANA LUCIA PRUEBA EJEMPLO',
+      seguro: false,
+    });
+  });
+  it('encuentra las etiquetas por posición sin depender del orden en el texto', () => {
+    const bloque = (text: string, y0: number) => ({
+      text,
+      bbox: { x0: 230, x1: 350, y0, y1: y0 + 15 },
+    });
+    const lines = [
+      bloque('Pre Nombres', 203),
+      bloque('Primer Apellido', 103),
+      bloque('Segundo Apellido', 153),
+    ];
+    const blocks = [{ paragraphs: [{ lines }] }] as import('tesseract.js').Block[];
+    expect(zonaNombres(blocks)).toEqual({ x: 224, y: 95, w: 348, h: 149 });
+    lines.pop();
+    expect(zonaNombres(blocks)).toBeNull();
+  });
 });

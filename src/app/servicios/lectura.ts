@@ -1,3 +1,4 @@
+import type { Page, Worker as MotorOCR } from 'tesseract.js';
 import type { ProductoNuevo } from '../modelos/modelos';
 
 function partesDni(texto: string) {
@@ -8,6 +9,7 @@ function partesDni(texto: string) {
     .filter(Boolean);
   const normalizado = texto.replace(/(\d)[ \t]+(?=\d)/g, '$1');
   const numero =
+    normalizado.match(/I\s*<\s*PER\s*(\d{8})\s*</i)?.[1] ??
     normalizado.match(/(?:DNI|CUI|PER)[\s:.-]*(\d{8})(?!\d)/i)?.[1] ??
     normalizado.match(/(?:^|\D)(\d{8})(?!\d)/)?.[1] ??
     '';
@@ -44,9 +46,14 @@ export function leerDni(texto: string) {
 export function validarDni(texto: string, segunda: string, confianza: number) {
   const a = partesDni(texto),
     b = partesDni(segunda);
-  const campos = { nombre: a.nombre || b.nombre, numero: a.numero || b.numero };
+  // Un fragmento de una columna no es el nombre del cliente.
+  const discrepancia = a.numero && b.numero && a.numero !== b.numero;
+  const campos = {
+    nombre: discrepancia ? '' : a.completo ? a.nombre : b.completo ? b.nombre : '',
+    numero: discrepancia ? '' : a.numero || b.numero,
+  };
   const completo = (t: string) =>
-    /(?:DNI|CUI|IDENTIDAD)\b/i.test(t) &&
+    /(?:DNI|CUI|IDENTIDAD)\b|I\s*<\s*PER\s*\d{8}</i.test(t) &&
     /\b(?:PRE\s*)?NOMBRES?\b/i.test(t) &&
     (/\bAPELLIDOS\b/i.test(t) ||
       (/PRIMER APELLIDO|APELLIDO PATERNO/i.test(t) &&
@@ -63,6 +70,88 @@ export function validarDni(texto: string, segunda: string, confianza: number) {
     a.nombre === b.nombre &&
     a.nombre.split(' ').length >= 3;
   return { ...campos, seguro };
+}
+
+// Los DNI azules tienen las tres etiquetas alineadas entre el retrato y las fechas.
+// Medimos esa columna con las cajas del OCR, sin asumir una resolución ni un margen fijos.
+export function zonaNombres(bloques: Page['blocks']) {
+  const lineas = bloques?.flatMap((b) => b.paragraphs.flatMap((p) => p.lines)) ?? [];
+  const caja = (patron: RegExp) => lineas.find((l) => patron.test(l.text.trim()))?.bbox;
+  const a = caja(/^primer apellido\s*:?$/i),
+    b = caja(/^segundo apellido\s*:?$/i),
+    c = caja(/^pre\s*nombres\s*:?$/i);
+  if (!a || !b || !c) return null;
+  const paso = (c.y0 - a.y0) / 2,
+    ancho = b.x1 - b.x0;
+  if (
+    paso < 12 ||
+    Math.abs(b.y0 - a.y0 - paso) > paso * 0.3 ||
+    Math.abs(a.x0 - c.x0) > paso * 0.5 ||
+    Math.abs(b.x0 - c.x0) > paso * 0.5 ||
+    ancho < paso ||
+    ancho > paso * 3.5
+  )
+    return null;
+  return {
+    x: Math.round(Math.min(a.x0, b.x0, c.x0) - ancho * 0.05),
+    y: Math.round(a.y0 - paso * 0.16),
+    w: Math.round(ancho * 2.9),
+    h: Math.round(paso * 2.98),
+  };
+}
+
+async function releerColumna(
+  worker: MotorOCR,
+  lienzo: HTMLCanvasElement,
+  primera: Page,
+  otra: Page,
+) {
+  const zona = zonaNombres(primera.blocks);
+  if (!zona) return null;
+  const { x, y, w, h } = zona;
+  if (x < 0 || y < 0 || x + w > lienzo.width || y + h > lienzo.height) return null;
+  const panel = document.createElement('canvas');
+  panel.width = w;
+  panel.height = h;
+  const ctx = panel.getContext('2d')!;
+  ctx.drawImage(lienzo, -x, -y);
+  const pix = ctx.getImageData(0, 0, w, h);
+  // El canal verde separa mejor la tinta oscura del fondo celeste.
+  const verde = new Uint8Array(w * h);
+  let suma = 0;
+  for (let i = 0; i < verde.length; i++) {
+    verde[i] = pix.data[4 * i + 1];
+    suma += verde[i];
+  }
+  const fondo = suma / verde.length;
+  async function leer(modo: '6' | '11', fraccion: number) {
+    const umbral = Math.round(fondo * fraccion);
+    for (let i = 0; i < verde.length; i++) {
+      const valor = verde[i] < umbral ? 0 : 255;
+      pix.data[4 * i] = pix.data[4 * i + 1] = pix.data[4 * i + 2] = valor;
+    }
+    ctx.putImageData(pix, 0, 0);
+    await worker.setParameters({ tessedit_pageseg_mode: modo as import('tesseract.js').PSM });
+    return (await worker.recognize(panel)).data;
+  }
+  try {
+    const uno = await leer('6', 0.64),
+      dos = await leer('11', 0.68);
+    if (!partesDni(uno.text).completo && !partesDni(dos.text).completo) return null;
+    // Conservar la línea de identificación de cada pasada por separado.
+    const combinar = (pagina: Page, nombres: Page) => {
+      const id = pagina.text
+        .split('\n')
+        .filter((l) => /I\s*<\s*PER|(?:DNI|CUI)\s*[:.-]?\s*\d/i.test(l));
+      return [nombres.text, ...id].join('\n');
+    };
+    const texto = combinar(primera, uno),
+      segunda = combinar(otra, dos);
+    if (!partesDni(texto).numero && !partesDni(segunda).numero) return null;
+    return { texto, segunda, confianza: Math.min(uno.confidence, dos.confidence) };
+  } finally {
+    panel.width = 0;
+  }
 }
 
 export function leerProducto(texto: string) {
@@ -174,13 +263,17 @@ export async function analizar(file: File, producto = false) {
     });
     try {
       await worker.setParameters({ tessedit_pageseg_mode: PSM.SPARSE_TEXT });
-      const primera = (await worker.recognize(lienzo)).data;
+      const primera = (await worker.recognize(lienzo, {}, { text: true, blocks: !producto })).data;
       texto = primera.text;
       if (!producto) {
         await worker.setParameters({ tessedit_pageseg_mode: PSM.AUTO });
         const otra = (await worker.recognize(lienzo)).data;
         segunda = otra.text;
         confianza = Math.min(primera.confidence, otra.confidence);
+        if (!validarDni(texto, segunda, confianza).seguro) {
+          const lectura = await releerColumna(worker, lienzo, primera, otra).catch(() => null);
+          if (lectura) ({ texto, segunda, confianza } = lectura);
+        }
       }
     } finally {
       await worker.terminate();
