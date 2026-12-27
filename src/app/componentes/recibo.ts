@@ -14,7 +14,7 @@ import { Compra, Venta } from '../modelos/modelos';
         <button type="button" class="boton" (click)="imprimir()">Imprimir o guardar PDF</button>
       </div>
       <article>
-        <header><strong>Rueda</strong><span>RECIBO INTERNO · DEMO</span></header>
+        <header><img src="logo.svg" width="102" height="28" alt="Rueda" /><span>RECIBO INTERNO · DEMO</span></header>
         @if (venta(); as v) {
           <h2>Venta N.º {{ v.id }}</h2>
           <p>{{ v.fecha | date: 'dd/MM/yyyy HH:mm' }} · {{ v.vendedor }}</p>

@@ -3,6 +3,7 @@
 .portada::after { content: ''; background: repeating-linear-gradient(90deg, #c9d2e6 0 56px, transparent 56px 112px) center / 112px 4px repeat-x var(--tinta); }
 header, .frente, section { padding-inline: var(--borde-pagina); }
 header { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 32px; height: 72px; background: var(--sol); }
+.logo img { display: block; width: clamp(102px, 26vw, 124px); height: auto; }
 .logo { display: flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 800; }
 nav { display: flex; gap: 4px; margin-left: auto; }
 nav button { min-height: 44px; padding: 0 12px; border: 0; background: none; font-weight: 600; cursor: pointer; }

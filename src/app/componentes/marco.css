@@ -3,7 +3,7 @@
 :host-context([data-tema='oscuro']) .lateral { background: #0b1226; }
 .arriba { display: flex; align-items: center; justify-content: space-between; padding: 0 12px; }
 .logo { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 800; color: #fff; }
-.logo svg { color: var(--sol); }
+.logo img { display: block; height: auto; }
 button { border: 0; background: none; color: inherit; font-weight: 600; cursor: pointer; }
 .hamburguesa { display: none; color: #fff; }
 .hamburguesa:hover { background: #24355f; color: #fff; }

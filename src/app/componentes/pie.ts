@@ -6,7 +6,7 @@ import { Router, RouterLink } from '@angular/router';
   imports: [RouterLink],
   template: `
     <div class="columnas-pie">
-      <div class="marca-pie"><strong>Rueda</strong><p>Inventario, ventas y placas para tiendas de motos eléctricas.</p></div>
+      <div class="marca-pie"><img src="logo-oscuro.svg" width="124" height="34" alt="Rueda" /><p>Inventario, ventas y placas para tiendas de motos eléctricas.</p></div>
       <nav aria-label="Producto"><h2>Producto</h2>
         <a href="#/" (click)="$event.preventDefault(); ir('como')">Cómo funciona</a><a href="#/" (click)="$event.preventDefault(); ir('ayuda')">Qué resuelve</a><a href="#/" (click)="$event.preventDefault(); ir('equipo')">Roles del equipo</a></nav>
       <nav aria-label="Soporte"><h2>Soporte</h2>
