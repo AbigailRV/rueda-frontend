@@ -126,3 +126,7 @@ dialog .acciones { justify-content: flex-end; }
   dialog.recibo::backdrop{background:transparent}
   dialog.recibo .no-imprimir{display:none!important}
 }
+
+.ver-evidencia {border:0;padding:0;background:transparent;cursor:zoom-in}
+.visor-producto {width:min(900px,94vw)}
+.visor-producto img {display:block;width:100%;max-height:72vh;object-fit:contain;margin-top:14px}

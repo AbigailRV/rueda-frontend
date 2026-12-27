@@ -1,5 +1,6 @@
 <div class="pagina">
 <div class="cabecera"><h1>Clientes</h1><button type="button" class="boton" (click)="abrir()"><app-icono nombre="mas" />Nuevo cliente</button></div>
+@if(aviso()){<p class="aviso ok" role="status">{{aviso()}}</p>}
 @if (error()) { <p class="aviso" role="alert">{{ error() }}</p> }
 <section class="caja">
   <label class="campo">Buscar<input type="search" placeholder="Nombre, documento o WhatsApp" [(ngModel)]="texto" /></label>
@@ -16,5 +17,5 @@
 </div>
 <dialog #ventana (close)="abierto.set(false)" aria-labelledby="titulo-cliente">
   <div class="cabecera" style="margin-bottom: 16px"><h2 id="titulo-cliente">{{editar()?'Editar cliente':'Nuevo cliente'}}</h2><button type="button" class="icono" aria-label="Cerrar" (click)="cerrar()"><app-icono nombre="quitar" /></button></div>
-  @if(abierto()){<app-form-cliente [cliente]="editar()" (guardado)="guardado()" />}
+  @if(abierto()){<app-form-cliente [cliente]="editar()" (guardado)="guardado($event)" />}
 </dialog>

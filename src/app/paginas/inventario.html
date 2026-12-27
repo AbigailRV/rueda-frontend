@@ -21,7 +21,7 @@
       <tbody>
         @for (p of visibles(); track p.id) {
           <tr>
-            <td class="titulo">@if(p.evidencia){<img class="mini-producto" [src]="p.evidencia" alt="" />}<strong>{{ p.nombre }}</strong></td>
+            <td class="titulo">@if(p.evidencia){<button type="button" class="ver-evidencia" [attr.aria-label]="'Ver evidencia de '+p.nombre" (click)="ampliada.src=p.evidencia;ampliada.alt=p.nombre;visor.showModal()"><img class="mini-producto" [src]="p.evidencia" alt="" /></button>}<strong>{{ p.nombre }}</strong></td>
             <td data-titulo="Código">{{ p.codigo }}</td>
             <td data-titulo="Categoría">{{ p.categoria }}</td>
             <td data-titulo="Precio" class="num">S/ {{ p.precioVenta | number: '1.2-2' }}</td>
@@ -47,8 +47,8 @@
   <form (ngSubmit)="guardar()">
     <h2 id="titulo-producto">{{ editando() ? 'Editar producto' : 'Nuevo producto' }}</h2>
     @if(sesion.local()){
-      <label class="lector">Foto del producto o etiqueta
-        <small>Incluye modelo, marca, código y precio legibles. Guardaremos la foto como evidencia en la demo.</small>
+      <label class="lector">Completar con IA desde una foto
+        <small>Fotografía un producto o su etiqueta. La IA sugiere el tipo y lee los datos visibles. La foto queda como evidencia al guardar.</small>
         <input type="file" accept="image/jpeg,image/png,image/webp" (change)="foto($event)" [disabled]="leyendo()"/>
       </label>
       <p role="status" class="suave">{{estadoFoto()}}</p>
@@ -71,4 +71,9 @@
     @if (errorForm()) { <p class="aviso" role="alert">{{ errorForm() }}</p> }
     <div class="acciones"><button type="button" class="boton claro" (click)="cerrar()">Cancelar</button><button class="boton" [disabled]="leyendo()">Guardar producto</button></div>
   </form>
+</dialog>
+
+<dialog #visor class="visor-producto" aria-label="Evidencia del producto" (close)="ampliada.removeAttribute('src')">
+  <div class="cabecera"><h2>Foto del producto</h2><button type="button" class="boton claro" (click)="visor.close()">Cerrar</button></div>
+  <img #ampliada alt="" />
 </dialog>

@@ -226,3 +226,60 @@ it('distingue una nueva consulta de un cambio de costo y filtra pendientes', () 
     vi.useRealTimers();
   }
 });
+
+import { validarDni, fichaFoto } from './servicios/lectura';
+
+describe('fotos de la demo', () => {
+  const dni = 'DNI 00000009\nPrimer apellido: PRUEBA\nSegundo apellido: DEMO\nPrenombres: ANA';
+  it('solo activa el registro con lecturas completas y consistentes', () => {
+    expect(validarDni(dni, dni, 94).seguro).toBe(true);
+    expect(validarDni(dni, dni, 54).seguro).toBe(false);
+    expect(validarDni(dni, dni.replace('09', '08'), 95).seguro).toBe(false);
+    const parcial = dni.replace('DEMO', '').replace('ANA', 'ANA SOFIA');
+    expect(validarDni(parcial, parcial, 99).seguro).toBe(false);
+  });
+  it('prioriza el texto de la etiqueta y no asigna un precio por apariencia', () => {
+    const visual = { categoriaId: 1, nombre: 'Moto eléctrica' };
+    expect(fichaFoto('', visual).campos).toEqual({ ...visual, conSerie: true });
+    expect(
+      fichaFoto('Producto: Casco de moto Marca: Demo SKU: C12 Precio: S/ 89,90', visual).campos,
+    ).toEqual({
+      categoriaId: 4,
+      nombre: 'Casco de moto',
+      marca: 'Demo',
+      codigo: 'C12',
+      precioVenta: 89.9,
+      conSerie: false,
+    });
+    expect(fichaFoto('', null).campos).toEqual({});
+  });
+});
+
+import { FormCliente, LECTOR_DNI } from './componentes/form-cliente';
+
+import { of } from 'rxjs';
+
+it('registra un DNI ficticio una vez sin guardar la foto y permite desactivar el alta', async () => {
+  const texto = 'DNI 00000009\nPrimer apellido: PRUEBA\nSegundo apellido: DEMO\nPrenombres: ANA';
+  const crearCliente = vi.fn((datos) => of({ ...datos, id: 88 }));
+  TestBed.configureTestingModule({
+    providers: [...appConfig.providers, { provide: TiendaService, useValue: { crearCliente } }],
+  });
+  TestBed.overrideProvider(LECTOR_DNI, {
+    useValue: async () => ({ texto, segunda: texto, confianza: 96, evidencia: '', visual: null }),
+  });
+  const f = TestBed.createComponent(FormCliente);
+  const evento = {
+    target: { files: [new File(['demo'], 'prueba.png')], value: '' },
+  } as unknown as Event;
+  await f.componentInstance.leer(evento);
+  expect(crearCliente).toHaveBeenCalledWith({
+    nombre: 'ANA PRUEBA DEMO',
+    tipoDocumento: 'DNI',
+    numeroDocumento: '00000009',
+    telefono: null,
+  });
+  f.componentInstance.autoDni.set(false);
+  await f.componentInstance.leer(evento);
+  expect(crearCliente).toHaveBeenCalledTimes(1);
+});

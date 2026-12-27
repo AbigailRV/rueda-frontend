@@ -24,6 +24,7 @@ export class Clientes {
     this.tienda.clientes().subscribe({ next: (c) => this.clientes.set(c), error: (e) => this.error.set(mensajeDe(e)) });
   }
   sesion=inject(SesionService);
+  aviso=signal('');
   editar=signal<Cliente|null>(null);
   abierto=signal(false);
   whatsapp(n:string){const numero=n.replace(/\D/g,'');return 'https://wa.me/'+(numero.length===9?'51':'')+numero}
@@ -31,7 +32,12 @@ export class Clientes {
     if(!confirm('¿Eliminar a '+c.nombre+' de clientes? Se conservará el historial de ventas.'))return;
     this.tienda.eliminar('clientes',c.id).subscribe({next:()=>this.cargar(),error:e=>this.error.set(mensajeDe(e))});
   }
-  abrir(c:Cliente|null=null) {this.editar.set(c);this.abierto.set(true); this.ventana().nativeElement.showModal(); }
+  abrir(c:Cliente|null=null) {this.aviso.set('');this.editar.set(c);this.abierto.set(true); this.ventana().nativeElement.showModal(); }
   cerrar() { this.abierto.set(false);this.ventana().nativeElement.close(); }
-  guardado() { this.cerrar(); this.cargar(); }
+  guardado(c:Cliente) {
+    this.aviso.set((this.editar()?'Cliente actualizado · ':'Cliente registrado · ')+c.nombre);
+    this.texto.set('');
+    this.cerrar();
+    this.cargar();
+  }
 }
