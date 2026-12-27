@@ -1,3 +1,4 @@
+import { analizar, leerProducto } from '../servicios/lectura';
 import { DecimalPipe } from '@angular/common';
 import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -43,10 +44,34 @@ export class Inventario {
     this.tienda.productos().subscribe({ next: (p) => this.productos.set(p), error: (e) => this.error.set(mensajeDe(e)) });
   }
 
+  estadoFoto=signal('');
+  leyendo=signal(false);
+  private turno=0;
+  async foto(event:Event){
+    const entrada=event.target as HTMLInputElement;
+    const file=entrada.files?.[0];if(!file)return;
+    entrada.value='';const turno=++this.turno;
+    this.leyendo.set(true);this.estadoFoto.set('Leyendo la etiqueta…');
+    try{
+      const {texto,evidencia}=await analizar(file,true);
+      if(turno!==this.turno)return;
+      const campos=leerProducto(texto);
+      if(this.editando())delete campos.conSerie;
+      this.form={...this.form,...campos,evidencia};
+      this.estadoFoto.set(Object.keys(campos).length?'Revisa los datos detectados antes de guardar.':'Foto adjunta. No se detectaron datos. Completa los campos o usa una etiqueta legible.');
+    }catch{if(turno===this.turno)this.estadoFoto.set('Elige una imagen JPG, PNG o WebP de hasta 16 MB.')}
+    finally{if(turno===this.turno)this.leyendo.set(false)}
+  }
+  eliminar(p:Producto){
+    if(!confirm('¿Eliminar '+p.nombre+' y su foto del inventario? Se retirarán '+p.stock+' unidades de la lista. Se conservarán las operaciones anteriores.'))return;
+    this.error.set('');
+    this.tienda.eliminar('productos',p.id).subscribe({next:()=>this.cargar(),error:e=>this.error.set(mensajeDe(e))});
+  }
   abrir(p?: Producto) {
+    this.turno++;this.leyendo.set(false);this.estadoFoto.set('');
     this.editando.set(p?.id ?? null);
     this.form = p
-      ? { codigo: p.codigo, nombre: p.nombre, marca: p.marca, categoriaId: p.categoriaId, precioVenta: p.precioVenta, conSerie: p.conSerie, stockMinimo: p.stockMinimo }
+      ? { evidencia:p.evidencia,codigo: p.codigo, nombre: p.nombre, marca: p.marca, categoriaId: p.categoriaId, precioVenta: p.precioVenta, conSerie: p.conSerie, stockMinimo: p.stockMinimo }
       : { ...VACIO };
     this.errorForm.set('');
     this.ventana().nativeElement.showModal();
@@ -55,6 +80,7 @@ export class Inventario {
   cerrar() { this.ventana().nativeElement.close(); }
 
   guardar() {
+    if(this.leyendo())return;
     const id = this.editando();
     const pedido = id ? this.tienda.editarProducto(id, this.form) : this.tienda.crearProducto(this.form);
     pedido.subscribe({

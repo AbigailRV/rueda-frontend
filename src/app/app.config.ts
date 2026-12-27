@@ -14,7 +14,9 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes, withComponentInputBinding(), withHashLocation()),
-    provideHttpClient(withInterceptors(environment.demo ? [tokenInterceptor, demoInterceptor] : [tokenInterceptor])),
+    provideHttpClient(withInterceptors([tokenInterceptor, (req,next) =>
+      environment.demo || req.url.startsWith('/api/') || req.headers.get('Authorization')?.startsWith('Bearer demo-')
+        ? demoInterceptor(req,next) : next(req)])),
     { provide: LOCALE_ID, useValue: 'es-PE' },
   ],
 };

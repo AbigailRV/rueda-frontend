@@ -2,7 +2,7 @@ import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http'
 import { Injectable, inject } from '@angular/core';
 import { environment } from '../../environments/environment';
 import {
-  Categoria, Cliente, ClienteNuevo, Compra, CompraNueva, EstadoPlaca, PagoNuevo, Panel, Placa,
+  Tramite, Categoria, Cliente, ClienteNuevo, Compra, CompraNueva, EstadoPlaca, PagoNuevo, Panel, Placa,
   Producto, ProductoNuevo, Proveedor, Unidad, Usuario, UsuarioCambio, UsuarioNuevo, Venta, VentaNueva, VentaResumen,
 } from '../modelos/modelos';
 
@@ -29,6 +29,10 @@ export class TiendaService {
     return this.http.get<Cliente[]>(`${this.url}/clientes`, { params });
   }
   crearCliente(c: ClienteNuevo) { return this.http.post<Cliente>(`${this.url}/clientes`, c); }
+
+  editarCliente(id:number,c:ClienteNuevo){return this.http.put<Cliente>(this.url+'/clientes/'+id,c)}
+  eliminar(tipo:'productos'|'clientes',id:number){return this.http.delete(this.url+'/'+tipo+'/'+id)}
+  gestionarPlaca(id:number,datos:Tramite){return this.http.put<Placa>(this.url+'/placas/'+id+'/tramite',datos)}
 
   proveedores() { return this.http.get<Proveedor[]>(`${this.url}/proveedores`); }
   compras() { return this.http.get<Compra[]>(`${this.url}/compras`); }

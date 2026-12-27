@@ -13,9 +13,10 @@ export class SesionService {
   readonly sesion = signal<Sesion | null>(null);
   readonly esAdmin = computed(() => this.sesion()?.rol === 'ADMIN');
 
-  ingresar(correo: string, clave: string) {
+  readonly local = computed(()=>this.sesion()?.token.startsWith('demo-') ?? environment.demo);
+  ingresar(correo: string, clave: string, prueba=false) {
     return this.http
-      .post<Sesion>(`${environment.apiUrl}/auth/ingresar`, { correo, clave })
+      .post<Sesion>(`${prueba ? '/api' : environment.apiUrl}/auth/ingresar`, { correo, clave })
       .pipe(tap((s) => this.sesion.set(s)));
   }
 
@@ -32,7 +33,7 @@ export class SesionService {
 export const tokenInterceptor: HttpInterceptorFn = (req, next) => {
   const sesion = inject(SesionService);
   const token = sesion.sesion()?.token;
-  if (!token) return next(req);
+  if (!token || req.url.endsWith('/auth/ingresar')) return next(req);
   return next(req.clone({ setHeaders: { Authorization: `Bearer ${token}` } })).pipe(
     catchError((e: HttpErrorResponse) => {
       if (e.status === 401) sesion.salir();

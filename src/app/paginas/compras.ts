@@ -1,3 +1,4 @@
+import { Recibo } from '../componentes/recibo';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -8,7 +9,7 @@ import { TiendaService, mensajeDe } from '../servicios/tienda.service';
 
 interface Linea { producto: Producto; cantidad: number; costo: number; series: string }
 
-@Component({ selector: 'app-compras', imports: [DatePipe, DecimalPipe, FormsModule, Icono], templateUrl: './compras.html' })
+@Component({ selector: 'app-compras', imports: [Recibo,DatePipe, DecimalPipe, FormsModule, Icono], templateUrl: './compras.html' })
 export class Compras {
   private tienda = inject(TiendaService);
   protected compras = signal<Compra[] | null>(null);

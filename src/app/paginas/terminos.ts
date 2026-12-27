@@ -13,11 +13,11 @@ import { Pie } from '../componentes/pie';
       <h2>Qué es esta página</h2>
       <p>Rueda es una demostración gratuita. La tienda, los clientes, los precios y las ventas que ves son inventados. No vende productos ni procesa pagos.</p>
       <h2>Qué puedes hacer</h2>
-      <p>Puedes entrar como vendedor y probar el sistema. Otras personas usan la misma demostración, así que pueden ver lo que registres.</p>
+      <p>Puedes probar el sistema como administrador o vendedor. Usa únicamente datos e imágenes ficticios.</p>
       <h2>No escribas datos reales</h2>
       <p>No ingreses documentos, nombres ni teléfonos de personas reales. Para probar, usa los DNI 00000001 a 00000005.</p>
       <h2>Qué pasa con lo que escribes</h2>
-      <p>Se guarda en la base de datos de la demostración y se borra cada vez que el servidor se reinicia. La página no usa cookies de publicidad.</p>
+      <p>Los botones de prueba usan datos locales que se borran al recargar. Las fotos se leen en tu dispositivo. Solo la evidencia de producto permanece durante la prueba. Si ingresas con una cuenta del servidor, los datos se comparten con otros usuarios de la demo. La página no usa cookies de publicidad.</p>
       <h2>Contacto</h2>
       <p>Si tienes una consulta, escribe a <a href="mailto:abigail.raymundo.v@gmail.com">abigail.raymundo.v&#64;gmail.com</a>.</p>
     </main>

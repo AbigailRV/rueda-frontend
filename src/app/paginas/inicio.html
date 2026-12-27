@@ -16,7 +16,7 @@
       <p>Rueda lleva el inventario, las ventas y las placas de tu tienda de motos eléctricas, sin hojas de Excel.</p>
       <button type="button" class="boton grande" [disabled]="cargando()" (click)="probar()">{{ cargando() ? 'Entrando…' : 'Probar como vendedor' }}</button>
       @if (demora()) { <p class="chico" role="status">El servidor se está encendiendo. Puede tardar cerca de un minuto.</p> }
-      @else { <p class="chico">No necesitas crear una cuenta.</p> }
+      @else { <p class="chico"><button type="button" class="acceso-admin" [disabled]="cargando()" (click)="probar(true)">Probar como administrador →</button></p> }
       @if (error()) { <p class="aviso" role="alert">{{ error() }}</p> }
     </div>
     <div class="escena" role="img" aria-label="Moto eléctrica con tres etiquetas: su número de serie, lo que falta cobrar y el estado de su placa">

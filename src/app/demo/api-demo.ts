@@ -1,7 +1,7 @@
 import { HttpErrorResponse, HttpInterceptorFn, HttpRequest, HttpResponse } from '@angular/common/http';
 import { delay, of, throwError } from 'rxjs';
 import {
-  Cliente, ClienteNuevo, Compra, CompraNueva, EstadoPlaca, PagoNuevo, Panel, Placa, Producto, ProductoNuevo,
+  Tramite, Cliente, ClienteNuevo, Compra, CompraNueva, EstadoPlaca, PagoNuevo, Panel, Placa, Producto, ProductoNuevo,
   Usuario, UsuarioCambio, UsuarioNuevo, Venta, VentaNueva, VentaResumen,
 } from '../modelos/modelos';
 import { PASOS_PLACA, redondear } from '../modelos/textos';
@@ -51,7 +51,18 @@ export class TiendaDemo {
 
   categorias() { return this.db.categorias; }
   proveedores() { return this.db.proveedores; }
-  productos() { return this.db.productos; }
+  private retirados=new Set<number>();
+  private bajas=new Set<number>();
+  productos() { return this.db.productos.filter(p=>!this.retirados.has(p.id)); }
+  eliminarProducto(id:number){
+    const p=this.producto(id);
+    this.retirados.add(id);
+    delete p.evidencia;
+  }
+  eliminarCliente(id:number){
+    exigir(this.clientes(null).some(c=>c.id===id),'No se encontró el cliente.');
+    this.bajas.add(id);
+  }
 
   guardarProducto(datos: ProductoNuevo, id?: number): Producto {
     const codigo = datos.codigo?.trim().toUpperCase();
@@ -77,15 +88,20 @@ export class TiendaDemo {
   }
 
   clientes(documento: string | null) {
-    return documento ? this.db.clientes.filter((c) => c.numeroDocumento === documento) : [...this.db.clientes];
+    return this.db.clientes.filter(c=>!this.bajas.has(c.id)&&(!documento||c.numeroDocumento===documento));
   }
 
-  crearCliente(datos: ClienteNuevo): Cliente {
+  crearCliente(datos: ClienteNuevo,id?:number): Cliente {
     const reglas = { DNI: /^\d{8}$/, RUC: /^\d{11}$/, CE: /^[A-Za-z0-9]{9,12}$/ };
     const ayudas = { DNI: 'El DNI debe tener 8 dígitos.', RUC: 'El RUC debe tener 11 dígitos.', CE: 'El carné debe tener entre 9 y 12 caracteres.' };
     exigir(reglas[datos.tipoDocumento]?.test(datos.numeroDocumento ?? ''), ayudas[datos.tipoDocumento]);
     exigir(datos.nombre?.trim(), 'Escribe el nombre del cliente.');
-    exigir(!this.db.clientes.some((c) => c.tipoDocumento === datos.tipoDocumento && c.numeroDocumento === datos.numeroDocumento), 'Ese documento ya está registrado.', 409);
+    exigir(!this.clientes(null).some((c) => c.id!==id && c.tipoDocumento === datos.tipoDocumento && c.numeroDocumento === datos.numeroDocumento), 'Ese documento ya está registrado.', 409);
+    if(id){
+      const c=this.clientes(null).find(c=>c.id===id);
+      exigir(c,'No se encontró el cliente.');
+      return Object.assign(c!,{...datos,id,nombre:datos.nombre.trim()});
+    }
     const nuevo = { ...datos, id: siguienteId(this.db.clientes), nombre: datos.nombre.trim() };
     this.db.clientes.push(nuevo);
     return nuevo;
@@ -104,6 +120,7 @@ export class TiendaDemo {
     exigir(datos.detalles?.length, 'Agrega al menos un producto.');
     const series: string[] = [];
     for (const d of datos.detalles) {
+      exigir(!this.retirados.has(d.productoId),'El producto ya se eliminó.');
       const p = this.producto(d.productoId);
       exigir(Number.isInteger(d.cantidad) && d.cantidad > 0, `Revisa la cantidad de ${p.nombre}.`);
       exigir(d.costoUnitario >= 0, `Revisa el costo de ${p.nombre}.`);
@@ -143,10 +160,11 @@ export class TiendaDemo {
   }
 
   registrarVenta(datos: VentaNueva, vendedor: string): Venta {
-    exigir(this.db.clientes.some((c) => c.id === datos.clienteId), 'Elige un cliente.');
+    exigir(this.clientes(null).some((c) => c.id === datos.clienteId), 'Elige un cliente.');
     exigir(datos.detalles?.length, 'Agrega al menos un producto.');
     exigir(new Set(datos.detalles.map((d) => d.productoId)).size === datos.detalles.length, 'Hay un producto repetido.');
     for (const d of datos.detalles) {
+      exigir(!this.retirados.has(d.productoId),'El producto ya se eliminó.');
       const p = this.producto(d.productoId);
       exigir(Number.isInteger(d.cantidad) && d.cantidad > 0, `Revisa la cantidad de ${p.nombre}.`);
       exigir(d.cantidad <= p.stock, p.stock ? `Solo quedan ${p.stock} de ${p.nombre}.` : `Ya no queda stock de ${p.nombre}.`, 409);
@@ -194,7 +212,7 @@ export class TiendaDemo {
     exigir(!entregada, 'No se puede anular: la placa ya está en trámite o entregada.', 409);
     const resultado = this.venta(id);
     for (const d of v.detalles) {
-      this.producto(d.productoId).stock += d.cantidad;
+      this.retirados.delete(d.productoId); this.producto(d.productoId).stock += d.cantidad;
       for (const u of d.unidadIds) {
         this.db.unidades.find((x) => x.id === u)!.ventaId = null;
         this.db.placas = this.db.placas.filter((p) => p.unidadId !== u);
@@ -210,7 +228,7 @@ export class TiendaDemo {
       const v = this.ventaDemo(u.ventaId!);
       return {
         id: p.id, ventaId: v.id, cliente: this.db.clientes.find((c) => c.id === v.clienteId)!.nombre, moto: this.producto(u.productoId).nombre,
-        numeroSerie: u.numeroSerie, estado: p.estado, numero: p.numero, actualizadoEn: p.actualizadoEn,
+        tramite:p.tramite, numeroSerie: u.numeroSerie, estado: p.estado, numero: p.numero, actualizadoEn: p.actualizadoEn,
       };
     }).reverse();
   }
@@ -231,6 +249,22 @@ export class TiendaDemo {
     return this.placas().find((x) => x.id === id)!;
   }
 
+  tramite(id:number,datos:Tramite){
+    const p=this.db.placas.find(p=>p.id===id);
+    exigir(p,'Placa no encontrada.');
+    const venta=this.placas().find(x=>x.id===id)!;
+    const {costo,oficina,anio,titulo,inscripcion}=datos;
+    exigir(Number.isFinite(costo)&&costo>=0&&redondear(costo)===costo,'Indica un adicional válido.');
+    exigir(!inscripcion||(oficina.trim()&&/^\d{4}$/.test(anio)&&/^\d+$/.test(titulo)),'Completa oficina, año y título antes de registrar la consulta.');
+    exigir(redondear(this.venta(venta.ventaId).saldo+costo-(p!.tramite?.costo??0))>=0,'Los pagos superarían el nuevo total.');
+    const anterior = p!.tramite;
+    const mismo = anterior && anterior.oficina === oficina && anterior.anio === anio &&
+      anterior.titulo === titulo && anterior.inscripcion === inscripcion;
+    const consultado = !inscripcion ? undefined : mismo ? anterior.consultado : new Date().toISOString();
+    p!.tramite = { costo, oficina, anio, titulo, inscripcion, consultado };
+    return this.placas().find(x=>x.id===id);
+  }
+
   panel(): Panel {
     const activas = this.ventas().filter((v) => v.estado === 'REGISTRADA');
     const lunes = new Date();
@@ -246,7 +280,7 @@ export class TiendaDemo {
     return {
       ventasSemana: { cantidad: porSemana[5].cantidad, total: porSemana[5].total },
       porCobrar: { cantidad: conSaldo.length, total: suma(conSaldo.map((v) => v.saldo)) },
-      stockBajo: this.db.productos.filter((p) => p.stock <= p.stockMinimo),
+      stockBajo: this.productos().filter((p) => p.stock <= p.stockMinimo),
       placasEnTramite: this.db.placas.filter((p) => p.estado === 'EN_TRAMITE').length,
       porSemana: porSemana.map(({ desde, total }) => ({ desde, total })),
       ultimas: this.ventas().slice(0, 4),
@@ -274,7 +308,7 @@ export class TiendaDemo {
     return v!;
   }
   private resumen(v: VentaDemo): VentaResumen {
-    const total = suma(v.detalles.map((d) => d.cantidad * d.precioUnitario));
+    const total = suma([...v.detalles.map(d=>d.cantidad*d.precioUnitario),...this.placas().filter(p=>p.ventaId===v.id).map(p=>p.tramite?.costo??0)]);
     const saldo = v.estado === 'ANULADA' ? 0 : redondear(total - suma(v.pagos.map((p) => p.monto)));
     return { id: v.id, fecha: v.fecha, cliente: this.db.clientes.find((c) => c.id === v.clienteId)!.nombre, total, saldo, estado: v.estado };
   }
@@ -289,10 +323,14 @@ export function atender(t: TiendaDemo, req: HttpRequest<unknown>): unknown {
 
   const yo = t.activo(Number(req.headers.get('Authorization')?.replace('Bearer demo-', '')));
   exigir(yo, 'Vuelve a ingresar.', 401);
-  const soloAdmin = ['GET /usuarios', 'POST /usuarios', 'PUT /usuarios/:id', 'GET /panel', 'GET /compras', 'GET /proveedores', 'POST /productos', 'PUT /productos/:id', 'POST /compras', 'POST /ventas/:id/anular'];
+  const soloAdmin = ['DELETE /productos/:id','DELETE /clientes/:id','PUT /clientes/:id','PUT /placas/:id/tramite','GET /usuarios', 'POST /usuarios', 'PUT /usuarios/:id', 'GET /panel', 'GET /compras', 'GET /proveedores', 'POST /productos', 'PUT /productos/:id', 'POST /compras', 'POST /ventas/:id/anular'];
   exigir(yo!.rol === 'ADMIN' || !soloAdmin.includes(clave), 'Tu usuario no tiene permiso para hacer esto.', 403);
 
   switch (clave) {
+    case 'DELETE /productos/:id': return t.eliminarProducto(id);
+    case 'DELETE /clientes/:id': return t.eliminarCliente(id);
+    case 'PUT /clientes/:id': return t.crearCliente(b,id);
+    case 'PUT /placas/:id/tramite': return t.tramite(id,b);
     case 'GET /panel': return t.panel();
     case 'GET /categorias': return t.categorias();
     case 'GET /productos': return t.productos();

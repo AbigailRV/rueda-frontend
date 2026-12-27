@@ -7,6 +7,7 @@
     <h1>Venta {{ v.id }}</h1>
     @if (v.estado === 'REGISTRADA') {
       <div class="acciones">
+        <app-recibo [venta]="v" />
         @if (sesion.esAdmin()) { <button type="button" class="boton claro" (click)="abrirAnular()">Anular venta</button> }
         @if (v.saldo > 0) { <button type="button" class="boton" (click)="abrirPago()">Agregar pago</button> }
       </div>
@@ -32,6 +33,7 @@
           </table>
         </div>
         <div class="pila" style="gap: 10px; max-width: 320px; margin: 18px 0 0 auto">
+          @for(p of v.placas;track p.id){@if(p.tramite?.costo){<div class="par"><span>Placa · {{p.numeroSerie}}</span><span>S/ {{p.tramite?.costo|number:'1.2-2'}}</span></div>}}
           <div class="par fuerte"><span>Total</span><span>S/ {{ v.total | number: '1.2-2' }}</span></div>
           @if (v.estado === 'REGISTRADA') {
             <div class="par"><span>Pagado</span><span>S/ {{ v.total - v.saldo | number: '1.2-2' }}</span></div>
@@ -54,7 +56,7 @@
       </section>
     </div>
     <div class="lado pila">
-      <section class="caja"><h2>Cliente</h2><p style="margin-top: 12px"><strong>{{ v.cliente.nombre }}</strong><br /><span class="suave">{{ v.cliente.tipoDocumento }} {{ v.cliente.numeroDocumento }}@if (v.cliente.telefono) {<br />{{ v.cliente.telefono }}}</span></p></section>
+      <section class="caja"><h2>Cliente</h2><p style="margin-top: 12px"><strong>{{ v.cliente.nombre }}</strong><br /><span class="suave">{{ v.cliente.tipoDocumento }} {{ v.cliente.numeroDocumento }}@if (v.cliente.telefono) {<br />WhatsApp · {{ v.cliente.telefono }}}</span></p></section>
       @for (p of v.placas; track p.id) { <section class="caja"><h2>Placa</h2><p class="suave" style="margin: 8px 0 18px">{{ p.moto }}, {{ p.numeroSerie }}</p><app-pasos-placa [placa]="p" (cambio)="cargar()" /></section> }
     </div>
   </div>

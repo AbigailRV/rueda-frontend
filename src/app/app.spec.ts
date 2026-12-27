@@ -3,16 +3,28 @@ import { TiendaDemo } from './demo/api-demo';
 
 describe('reglas de la tienda', () => {
   let t: TiendaDemo;
-  const moto = 1, cargador = 7, olla = 6;
-  beforeEach(() => { t = new TiendaDemo(); });
+  const moto = 1,
+    cargador = 7,
+    olla = 6;
+  beforeEach(() => {
+    t = new TiendaDemo();
+  });
   const stock = (id: number) => t.productos().find((p) => p.id === id)!.stock;
-  const vender = (detalles: { productoId: number; cantidad: number; unidadIds: number[] }[], pagos: { metodo: 'YAPE'; monto: number }[] = []) =>
-    t.registrarVenta({ clienteId: 1, detalles, pagos }, 'prueba');
+  const vender = (
+    detalles: { productoId: number; cantidad: number; unidadIds: number[] }[],
+    pagos: { metodo: 'YAPE'; monto: number }[] = [],
+  ) => t.registrarVenta({ clienteId: 1, detalles, pagos }, 'prueba');
 
   it('la venta baja el stock y calcula el saldo', () => {
     const [u] = t.unidades(moto);
     const antes = stock(moto);
-    const v = vender([{ productoId: moto, cantidad: 1, unidadIds: [u.id] }, { productoId: cargador, cantidad: 2, unidadIds: [] }], [{ metodo: 'YAPE', monto: 1000 }]);
+    const v = vender(
+      [
+        { productoId: moto, cantidad: 1, unidadIds: [u.id] },
+        { productoId: cargador, cantidad: 2, unidadIds: [] },
+      ],
+      [{ metodo: 'YAPE', monto: 1000 }],
+    );
     expect(v.total).toBe(3440);
     expect(v.saldo).toBe(2440);
     expect(stock(moto)).toBe(antes - 1);
@@ -20,19 +32,28 @@ describe('reglas de la tienda', () => {
   });
 
   it('no deja vender mas de lo que hay', () => {
-    expect(() => vender([{ productoId: olla, cantidad: 2, unidadIds: [] }])).toThrow('Solo quedan 1');
+    expect(() => vender([{ productoId: olla, cantidad: 2, unidadIds: [] }])).toThrow(
+      'Solo quedan 1',
+    );
     expect(stock(olla)).toBe(1);
   });
 
   it('no deja vender dos veces la misma serie', () => {
     const [u] = t.unidades(moto);
     vender([{ productoId: moto, cantidad: 1, unidadIds: [u.id] }]);
-    expect(() => vender([{ productoId: moto, cantidad: 1, unidadIds: [u.id] }])).toThrow('ya se vendió');
+    expect(() => vender([{ productoId: moto, cantidad: 1, unidadIds: [u.id] }])).toThrow(
+      'ya se vendió',
+    );
   });
 
   it('si un producto falla no se guarda nada', () => {
     const antes = stock(cargador);
-    expect(() => vender([{ productoId: cargador, cantidad: 1, unidadIds: [] }, { productoId: olla, cantidad: 5, unidadIds: [] }])).toThrow();
+    expect(() =>
+      vender([
+        { productoId: cargador, cantidad: 1, unidadIds: [] },
+        { productoId: olla, cantidad: 5, unidadIds: [] },
+      ]),
+    ).toThrow();
     expect(stock(cargador)).toBe(antes);
   });
 
@@ -56,8 +77,12 @@ describe('reglas de la tienda', () => {
   it('la compra suma stock y rechaza series repetidas', () => {
     const antes = stock(moto);
     const d = { productoId: moto, cantidad: 2, costoUnitario: 2400 };
-    expect(() => t.registrarCompra({ proveedorId: 1, detalles: [{ ...d, series: ['X-1'] }] })).toThrow('escribe 2');
-    expect(() => t.registrarCompra({ proveedorId: 1, detalles: [{ ...d, series: ['X-1', 'X-1'] }] })).toThrow('ya existe');
+    expect(() =>
+      t.registrarCompra({ proveedorId: 1, detalles: [{ ...d, series: ['X-1'] }] }),
+    ).toThrow('escribe 2');
+    expect(() =>
+      t.registrarCompra({ proveedorId: 1, detalles: [{ ...d, series: ['X-1', 'X-1'] }] }),
+    ).toThrow('ya existe');
     t.registrarCompra({ proveedorId: 1, detalles: [{ ...d, series: ['X-1', 'X-2'] }] });
     expect(stock(moto)).toBe(antes + 2);
   });
@@ -71,14 +96,107 @@ describe('reglas de la tienda', () => {
   });
 
   it('un usuario desactivado ya no entra', () => {
-    const u = t.crearUsuario({ nombre: 'Nuevo', correo: ' Nuevo@Demo.test ', clave: 'demo1234', rol: 'VENDEDOR' }, 1);
+    const u = t.crearUsuario(
+      { nombre: 'Nuevo', correo: ' Nuevo@Demo.test ', clave: 'demo1234', rol: 'VENDEDOR' },
+      1,
+    );
     expect(t.ingresar('nuevo@demo.test', 'demo1234').rol).toBe('VENDEDOR');
     t.editarUsuario(u.id, { nombre: 'Nuevo', rol: 'VENDEDOR', activo: false, clave: null }, 1);
     expect(() => t.ingresar('nuevo@demo.test', 'demo1234')).toThrow('no son correctos');
-    expect(() => t.editarUsuario(1, { nombre: 'Admin', rol: 'VENDEDOR', activo: true, clave: null }, 1)).toThrow('tu propio rol');
+    expect(() =>
+      t.editarUsuario(1, { nombre: 'Admin', rol: 'VENDEDOR', activo: true, clave: null }, 1),
+    ).toThrow('tu propio rol');
   });
 
   it('las series libres siempre cuadran con el stock', () => {
-    for (const p of t.productos().filter((x) => x.conSerie)) expect(t.unidades(p.id).length).toBe(p.stock);
+    for (const p of t.productos().filter((x) => x.conSerie))
+      expect(t.unidades(p.id).length).toBe(p.stock);
+  });
+});
+
+import { leerProducto, leerDni } from './servicios/lectura';
+import { TestBed } from '@angular/core/testing';
+import { appConfig } from './app.config';
+import { SesionService } from './servicios/sesion.service';
+import { TiendaService } from './servicios/tienda.service';
+import { firstValueFrom } from 'rxjs';
+
+describe('administración de prueba', () => {
+  it('lee una etiqueta y un DNI ficticio', () => {
+    expect(
+      leerProducto('Producto: Scooter X7\nMarca: Prueba\nCódigo: MOT-99\nPrecio: S/ 3,499.00'),
+    ).toMatchObject({
+      nombre: 'Scooter X7',
+      marca: 'Prueba',
+      codigo: 'MOT-99',
+      precioVenta: 3499,
+      conSerie: true,
+    });
+    expect(
+      leerDni('DNI 00000000\nPrimer Apellido\nPRUEBA\nSegundo Apellido\nDEMO\nPrenombres\nANA'),
+    ).toEqual({ numero: '00000000', nombre: 'ANA PRUEBA DEMO' });
+  });
+  it('recalcula el adicional sin duplicarlo y conserva la venta', () => {
+    const t = new TiendaDemo();
+    const v = t.registrarVenta(
+      {
+        clienteId: 1,
+        detalles: [{ productoId: 1, cantidad: 1, unidadIds: [t.unidades(1)[0].id] }],
+        pagos: [],
+      },
+      'prueba',
+    );
+    const datos = {
+      costo: 30,
+      oficina: 'Demo',
+      anio: '2026',
+      titulo: '111',
+      inscripcion: 'Inscrito',
+    };
+    t.tramite(v.placas[0].id, datos);
+    t.tramite(v.placas[0].id, { ...datos, costo: 50 });
+    expect(t.venta(v.id).saldo).toBe(v.total + 50);
+    t.agregarPago(v.id, { metodo: 'YAPE', monto: v.total + 50 });
+    expect(() => t.tramite(v.placas[0].id, datos)).toThrow();
+    t.eliminarCliente(1);
+    t.eliminarProducto(1);
+    expect(t.venta(v.id).saldo).toBe(0);
+    expect(t.productos().some((p) => p.id === 1)).toBe(false);
+  });
+  it('permite administrar productos y clientes en la sesión local', async () => {
+    TestBed.configureTestingModule({ providers: appConfig.providers });
+    const s = TestBed.inject(SesionService),
+      api = TestBed.inject(TiendaService);
+    await firstValueFrom(s.ingresar('admin@demo.test', 'demo1234', true));
+    expect(s.local() && s.esAdmin()).toBe(true);
+    const p = await firstValueFrom(
+      api.crearProducto({
+        nombre: 'Prueba',
+        codigo: 'ZZ99',
+        marca: 'Demo',
+        precioVenta: 200,
+        stockMinimo: 0,
+        categoriaId: 1,
+        conSerie: true,
+        evidencia: 'foto',
+      }),
+    );
+    expect(
+      (await firstValueFrom(api.editarProducto(p.id, { ...p, precioVenta: 210 }))).evidencia,
+    ).toBe('foto');
+    await firstValueFrom(api.eliminar('productos', p.id));
+    const c = await firstValueFrom(
+      api.crearCliente({
+        tipoDocumento: 'DNI',
+        numeroDocumento: '00000009',
+        nombre: 'Ejemplo',
+        telefono: null,
+      }),
+    );
+    expect(
+      (await firstValueFrom(api.editarCliente(c.id, { ...c, telefono: '900000000' }))).telefono,
+    ).toBe('900000000');
+    await firstValueFrom(api.eliminar('clientes', c.id));
+    expect(await firstValueFrom(api.clientes('00000009'))).toHaveLength(0);
   });
 });

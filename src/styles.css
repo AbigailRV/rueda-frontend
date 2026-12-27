@@ -112,3 +112,17 @@ dialog .acciones { justify-content: flex-end; }
   .fichas td.titulo::before { content: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+.lector {display:grid; gap:7px; padding:14px; border:1px dashed var(--borde);border-radius:12px;font-weight:700;margin:12px 0}
+.lector small{color:var(--suave);font-weight:500}
+.lector input{max-width:100%;min-width:0;font-size:14px}
+.lector input::file-selector-button{background:var(--sol);color:#161616;border:0;border-radius:8px;padding:10px;margin-right:8px;cursor:pointer}
+.mini-producto{width:46px;height:46px;object-fit:contain;margin-right:8px;vertical-align:middle;border-radius:8px}
+.evidencia{width:100%;max-height:270px;object-fit:contain}
+.boton.quitar-registro{color:#bf3939}
+@media print{
+  body:has(.recibo[open]) *:not(:has(.recibo[open]),.recibo[open],.recibo[open] *){display:none!important}
+  body:has(.recibo[open]),body:has(.recibo[open]) *:has(.recibo[open]),dialog.recibo[open]{display:block!important;position:static!important;max-height:none!important;overflow:visible!important;width:100%!important;margin:0!important;padding:0!important;background:white!important;border:0!important;box-shadow:none!important}
+  dialog.recibo::backdrop{background:transparent}
+  dialog.recibo .no-imprimir{display:none!important}
+}

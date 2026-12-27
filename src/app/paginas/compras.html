@@ -26,7 +26,7 @@
   @for (c of compras(); track c.id) {
     <details style="padding: 14px 0; border-bottom: 1px solid var(--linea)">
       <summary style="min-height: 32px; cursor: pointer"><strong>Compra {{ c.id }}</strong>, {{ c.fecha | date: 'd MMM y' }}, {{ c.proveedor }}, S/ {{ c.total | number: '1.2-2' }}</summary>
-      <ul style="padding: 8px 0 0 22px">@for (d of c.detalles; track $index) { <li>{{ d.cantidad }} × {{ d.producto }}, a S/ {{ d.costoUnitario | number: '1.2-2' }}</li> }</ul>
+      <ul style="padding: 8px 0 0 22px">@for (d of c.detalles; track $index) { <li>{{ d.cantidad }} × {{ d.producto }}, a S/ {{ d.costoUnitario | number: '1.2-2' }}</li> }</ul><app-recibo [compra]="c" />
     </details>
   } @empty { <p class="vacio">{{ compras() ? 'Todavía no hay compras.' : 'Cargando…' }}</p> }
 </section>

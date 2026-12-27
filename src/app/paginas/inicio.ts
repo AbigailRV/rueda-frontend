@@ -69,12 +69,12 @@ export class Inicio implements AfterViewInit, OnDestroy {
     document.getElementById(id)?.scrollIntoView({ behavior: suave ? 'smooth' : 'auto' });
   }
 
-  probar() {
+  probar(admin=false) {
     this.error.set('');
     this.cargando.set(true);
     const aviso = setTimeout(() => this.demora.set(true), 4000);
     const listo = () => { clearTimeout(aviso); this.demora.set(false); this.cargando.set(false); };
-    this.sesion.ingresar('vendedor@demo.test', 'demo1234').subscribe({
+    this.sesion.ingresar(admin?'admin@demo.test':'vendedor@demo.test', 'demo1234',true).subscribe({
       next: () => { listo(); this.router.navigateByUrl(this.sesion.inicio()); },
       error: (e) => { listo(); this.error.set(mensajeDe(e)); },
     });

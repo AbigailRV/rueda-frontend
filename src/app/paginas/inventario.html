@@ -1,7 +1,7 @@
 <div class="pagina">
 <div class="cabecera">
   <h1>Inventario</h1>
-  @if (sesion.esAdmin()) { <button type="button" class="boton" (click)="abrir()"><app-icono nombre="mas" />Nuevo producto</button> }
+  @if (sesion.esAdmin()) { <button type="button" class="boton" (click)="abrir()"><app-icono nombre="mas" />Agregar producto</button> }
 </div>
 @if (error()) { <p class="aviso" role="alert">{{ error() }}</p> }
 <section class="caja">
@@ -21,7 +21,7 @@
       <tbody>
         @for (p of visibles(); track p.id) {
           <tr>
-            <td class="titulo"><strong>{{ p.nombre }}</strong></td>
+            <td class="titulo">@if(p.evidencia){<img class="mini-producto" [src]="p.evidencia" alt="" />}<strong>{{ p.nombre }}</strong></td>
             <td data-titulo="Código">{{ p.codigo }}</td>
             <td data-titulo="Categoría">{{ p.categoria }}</td>
             <td data-titulo="Precio" class="num">S/ {{ p.precioVenta | number: '1.2-2' }}</td>
@@ -31,7 +31,7 @@
               @else if (p.stock <= p.stockMinimo) { <span class="etiqueta alerta">Stock bajo</span> }
               @else { <span class="etiqueta bien">Disponible</span> }
             </td>
-            @if (sesion.esAdmin()) { <td><button type="button" class="boton claro" [attr.aria-label]="'Editar ' + p.nombre" (click)="abrir(p)">Editar</button></td> }
+            @if (sesion.esAdmin()) { <td><div class="acciones"><button type="button" class="boton claro" [attr.aria-label]="'Editar ' + p.nombre" (click)="abrir(p)">Editar</button>@if(sesion.local()){<button type="button" class="boton claro quitar-registro" (click)="eliminar(p)">Eliminar</button>}</div></td> }
           </tr>
         }
       </tbody>
@@ -46,6 +46,14 @@
 <dialog #ventana aria-labelledby="titulo-producto">
   <form (ngSubmit)="guardar()">
     <h2 id="titulo-producto">{{ editando() ? 'Editar producto' : 'Nuevo producto' }}</h2>
+    @if(sesion.local()){
+      <label class="lector">Foto del producto o etiqueta
+        <small>Incluye modelo, marca, código y precio legibles. Guardaremos la foto como evidencia en la demo.</small>
+        <input type="file" accept="image/jpeg,image/png,image/webp" (change)="foto($event)" [disabled]="leyendo()"/>
+      </label>
+      <p role="status" class="suave">{{estadoFoto()}}</p>
+      @if(form.evidencia){<img class="evidencia" [src]="form.evidencia" alt="Evidencia del producto"><button type="button" class="boton claro" (click)="form.evidencia=undefined;estadoFoto.set('')">Quitar foto</button>}
+    }
     <label class="campo">Nombre<input name="nombre" required [(ngModel)]="form.nombre" /></label>
     <div class="fila">
       <label class="campo" style="flex: 1 1 140px">Código<input name="codigo" required [(ngModel)]="form.codigo" /></label>
@@ -59,8 +67,8 @@
       <label class="campo" style="flex: 1 1 140px">Stock mínimo<input type="number" name="minimo" min="0" step="1" required [(ngModel)]="form.stockMinimo" /></label>
     </div>
     @if (editando()) { <p class="suave">El stock cambia solo con compras y ventas.</p> }
-    @else { <label class="marca"><input type="checkbox" name="serie" [(ngModel)]="form.conSerie" />Controlar cada unidad por número de serie</label> }
+    @else { <p class="suave">Para ingresar unidades al inventario, registra la compra en Compras.</p><label class="marca"><input type="checkbox" name="serie" [(ngModel)]="form.conSerie" />Controlar cada unidad por número de serie</label> }
     @if (errorForm()) { <p class="aviso" role="alert">{{ errorForm() }}</p> }
-    <div class="acciones"><button type="button" class="boton claro" (click)="cerrar()">Cancelar</button><button class="boton">Guardar producto</button></div>
+    <div class="acciones"><button type="button" class="boton claro" (click)="cerrar()">Cancelar</button><button class="boton" [disabled]="leyendo()">Guardar producto</button></div>
   </form>
 </dialog>

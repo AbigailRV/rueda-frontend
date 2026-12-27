@@ -49,6 +49,7 @@ export interface Producto {
   conSerie: boolean;
   stock: number;
   stockMinimo: number;
+  evidencia?: string;
 }
 
 export type ProductoNuevo = Omit<Producto, 'id' | 'categoria' | 'stock'>;
@@ -101,7 +102,17 @@ export interface DetalleVenta {
   subtotal: number;
 }
 
+export interface Tramite {
+  costo: number;
+  oficina: string;
+  anio: string;
+  titulo: string;
+  inscripcion: string;
+  consultado?: string;
+}
+
 export interface Placa {
+  tramite?: Tramite;
   id: number;
   ventaId: number;
   cliente: string;

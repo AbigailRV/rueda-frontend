@@ -1,6 +1,5 @@
 import { Component, OnDestroy, computed, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { environment } from '../../environments/environment';
 import { SesionService } from '../servicios/sesion.service';
 import { TemaService } from '../servicios/tema.service';
 import { Icono } from './icono';
@@ -14,7 +13,6 @@ import { Icono } from './icono';
 export class Marco implements OnDestroy {
   protected sesion = inject(SesionService);
   protected tema = inject(TemaService);
-  protected demo = environment.demo;
   protected abierto = signal(false);
 
   private todas = [

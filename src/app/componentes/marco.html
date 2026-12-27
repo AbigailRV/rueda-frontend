@@ -22,7 +22,7 @@
   </div>
 </div>
 <main>
-  @if (demo) {
+  @if (sesion.local()) {
     <p class="demo">Demo con datos inventados. Los cambios se borran al recargar la página.</p>
   }
   <router-outlet />

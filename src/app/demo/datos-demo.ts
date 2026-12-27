@@ -1,5 +1,5 @@
 import {
-  Categoria, Cliente, EstadoPlaca, EstadoVenta, MetodoPago, Pago, Producto, Proveedor, Rol, Unidad,
+  Tramite, Categoria, Cliente, EstadoPlaca, EstadoVenta, MetodoPago, Pago, Producto, Proveedor, Rol, Unidad,
 } from '../modelos/modelos';
 
 export interface UsuarioDemo { id: number; activo: boolean; correo: string; clave: string; nombre: string; rol: Rol }
@@ -8,7 +8,7 @@ export interface VentaDemo {
   id: number; fecha: string; clienteId: number; vendedor: string; estado: EstadoVenta; pagos: Pago[];
   detalles: { productoId: number; cantidad: number; precioUnitario: number; unidadIds: number[] }[];
 }
-export interface PlacaDemo { id: number; unidadId: number; estado: EstadoPlaca; numero: string | null; actualizadoEn: string }
+export interface PlacaDemo { tramite?: Tramite; id: number; unidadId: number; estado: EstadoPlaca; numero: string | null; actualizadoEn: string }
 export interface CompraDemo {
   id: number; fecha: string; proveedorId: number;
   detalles: { productoId: number; cantidad: number; costoUnitario: number }[];

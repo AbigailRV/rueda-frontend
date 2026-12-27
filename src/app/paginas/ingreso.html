@@ -17,8 +17,8 @@
     @if (demora()) { <p class="suave" role="status">El servidor se está encendiendo. Puede tardar cerca de un minuto.</p> }
     <div class="prueba">
       <p class="suave">¿Solo quieres ver cómo funciona?</p>
-      @if (demo) { <button type="button" class="boton claro" [disabled]="cargando()" (click)="entrar('admin@demo.test', 'demo1234')">Entrar como administrador</button> }
-      <button type="button" class="boton claro" [disabled]="cargando()" (click)="entrar('vendedor@demo.test', 'demo1234')">Entrar como vendedor</button>
+      <button type="button" class="boton claro" [disabled]="cargando()" (click)="entrar('admin@demo.test', 'demo1234',true)">Entrar como administrador</button>
+      <button type="button" class="boton claro" [disabled]="cargando()" (click)="entrar('vendedor@demo.test', 'demo1234',true)">Entrar como vendedor</button>
     </div>
   </form>
 </section>

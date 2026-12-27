@@ -1,3 +1,4 @@
+import { Recibo } from '../componentes/recibo';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, ElementRef, effect, inject, input, numberAttribute, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -9,7 +10,7 @@ import { METODOS, textoMetodo } from '../modelos/textos';
 import { SesionService } from '../servicios/sesion.service';
 import { TiendaService, mensajeDe } from '../servicios/tienda.service';
 
-@Component({ selector: 'app-detalle-venta', imports: [DatePipe, DecimalPipe, FormsModule, RouterLink, PasosPlaca], templateUrl: './detalle-venta.html' })
+@Component({ selector: 'app-detalle-venta', imports: [Recibo,DatePipe, DecimalPipe, FormsModule, RouterLink, PasosPlaca], templateUrl: './detalle-venta.html' })
 export class DetalleVentaPagina {
   private tienda = inject(TiendaService);
   protected sesion = inject(SesionService);
